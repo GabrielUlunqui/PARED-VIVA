@@ -1,0 +1,187 @@
+---
+/**
+ * PanelModeracion — pestaña Moderación del admin: reportes pendientes con vista
+ * previa del recuerdo y lista de ocultos. Toda la lógica es cliente y habla con
+ * /api/admin/moderacion. Las acciones no tocan la red: solo cambian lo que la web muestra.
+ */
+---
+
+<section data-panel-moderacion>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="m-0 text-3xl">Moderación</h2>
+    <button type="button" class="boton-neon presionable cursor-pointer rounded-md px-3 py-1.5 text-xs font-bold uppercase tracking-wider" data-recargar>Recargar</button>
+  </div>
+  <p class="m-0 mt-2 max-w-2xl text-sm text-white/60">
+    Ocultar un recuerdo hace que esta web deje de mostrarlo. Nada se borra: la huella sigue en la red y el contenido puede seguir existiendo en otras copias de IPFS.
+  </p>
+
+  <h3 class="m-0 mt-6 text-2xl">Reportes pendientes</h3>
+  <div data-lista-reportes class="mt-3 grid gap-4">
+    <div class="skeleton h-24"></div>
+  </div>
+
+  <h3 class="m-0 mt-8 text-2xl">Recuerdos ocultos</h3>
+  <div data-lista-ocultos class="mt-3 grid gap-4">
+    <div class="skeleton h-24"></div>
+  </div>
+</section>
+
+<script>
+  import { getJSON, postJSON, toast } from './util';
+
+  interface Reporte {
+    id: string;
+    campania: string;
+    ladrillo: number;
+    cid: string;
+    motivo: string;
+    detalle?: string;
+    creado: number;
+  }
+  interface Oculto {
+    campania: string;
+    ladrillo: number;
+    cid: string;
+    motivo: string;
+    creado: number;
+  }
+
+  const MOTIVOS: Record<string, string> = {
+    'datos-personales': 'Datos personales o de terceros',
+    menores: 'Foto de menores',
+    ofensivo: 'Contenido ofensivo o discriminatorio',
+    intimo: 'Contenido íntimo',
+    spam: 'Spam',
+    otro: 'Otro',
+  };
+
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string): T => document.querySelector(sel) as T;
+  const listaReportes = $('[data-lista-reportes]');
+  const listaOcultos = $('[data-lista-ocultos]');
+
+  const motivoTexto = (motivo: string) => MOTIVOS[motivo] ?? motivo;
+  const fechaTexto = (unix: number) => new Date(unix * 1000).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' });
+  const escapar = (texto: string) => {
+    const span = document.createElement('span');
+    span.textContent = texto;
+    return span.innerHTML;
+  };
+
+  // Vista previa del recuerdo desde IPFS (solo lectura, tolerante a fallos).
+  async function vistaPrevia(cid: string): Promise<string> {
+    try {
+      const res = await fetch(`https://gateway.pinata.cloud/ipfs/${cid}`, { signal: AbortSignal.timeout(6000) });
+      if (!res.ok) return 'No se pudo traer el recuerdo desde IPFS.';
+      const datos = (await res.json()) as { texto?: string; alias?: string; imagenCid?: string };
+      const partes: string[] = [];
+      if (typeof datos.alias === 'string' && datos.alias.trim()) partes.push(`<strong>${escapar(datos.alias)}</strong>`);
+      if (typeof datos.texto === 'string') partes.push(`“${escapar(datos.texto.slice(0, 280))}”`);
+      if (datos.imagenCid) partes.push('<em>tiene imagen adjunta</em>');
+      return partes.join(' · ') || 'Recuerdo sin texto.';
+    } catch {
+      return 'No se pudo traer el recuerdo desde IPFS.';
+    }
+  }
+
+  async function accion(cuerpo: Record<string, unknown>, exito: string) {
+    try {
+      await postJSON('/api/admin/moderacion', cuerpo);
+      toast(exito, 'exito');
+      cargar();
+    } catch (err) {
+      toast((err as Error).message, 'error');
+    }
+  }
+
+  function tarjetaReporte(r: Reporte): HTMLElement {
+    const tarjeta = document.createElement('article');
+    tarjeta.className = 'cartel grid gap-2';
+    tarjeta.innerHTML = `
+      <div class="flex flex-wrap items-center gap-2">
+        <h4 class="m-0 text-xl text-white">Ladrillo #${r.ladrillo}</h4>
+        <span class="rounded-full border border-rosa px-2 py-0.5 text-xs uppercase text-rosa">${escapar(motivoTexto(r.motivo))}</span>
+        <span class="text-xs text-white/50">${fechaTexto(r.creado)}</span>
+      </div>
+      <p class="m-0 text-sm text-white/80" data-preview>Cargando el recuerdo…</p>
+      ${r.detalle ? `<p class="m-0 text-sm text-white/60"><strong>Detalle de quien reportó:</strong> ${escapar(r.detalle)}</p>` : ''}
+      <p class="m-0 text-xs text-white/40">CID: <code class="break-all">${escapar(r.cid)}</code> · <a href="/ladrillo/${r.ladrillo}" target="_blank" rel="noopener" class="text-ambar">Ver la página del ladrillo</a></p>
+      <div class="mt-1 flex flex-wrap items-center gap-2">
+        <button type="button" class="boton-ladrillo presionable cursor-pointer rounded-md px-4 py-2 text-xs font-bold uppercase tracking-wider disabled:cursor-wait disabled:opacity-60" data-ocultar>Ocultar recuerdo</button>
+        <button type="button" class="boton-neon presionable cursor-pointer rounded-md px-4 py-2 text-xs font-bold uppercase tracking-wider disabled:cursor-wait disabled:opacity-60" data-descartar>Descartar reporte</button>
+      </div>
+    `;
+    vistaPrevia(r.cid).then((html) => {
+      const preview = tarjeta.querySelector<HTMLElement>('[data-preview]');
+      if (preview) preview.innerHTML = html;
+    });
+    tarjeta.querySelector('[data-ocultar]')!.addEventListener('click', async (e) => {
+      (e.currentTarget as HTMLButtonElement).disabled = true;
+      await accion({ accion: 'ocultar', campania: r.campania, ladrillo: r.ladrillo, cid: r.cid, motivo: r.motivo }, `Recuerdo del ladrillo #${r.ladrillo} ocultado.`);
+    });
+    tarjeta.querySelector('[data-descartar]')!.addEventListener('click', async (e) => {
+      (e.currentTarget as HTMLButtonElement).disabled = true;
+      await accion({ accion: 'descartar', campania: r.campania, ladrillo: r.ladrillo, cid: r.cid }, 'Reporte descartado: el recuerdo sigue visible.');
+    });
+    return tarjeta;
+  }
+
+  function tarjetaOculto(o: Oculto): HTMLElement {
+    const tarjeta = document.createElement('article');
+    tarjeta.className = 'cartel grid gap-2';
+    tarjeta.innerHTML = `
+      <div class="flex flex-wrap items-center gap-2">
+        <h4 class="m-0 text-xl text-white">Ladrillo #${o.ladrillo}</h4>
+        <span class="rounded-full border border-junta px-2 py-0.5 text-xs uppercase text-white/50">${escapar(motivoTexto(o.motivo))}</span>
+        <span class="text-xs text-white/50">ocultado el ${fechaTexto(o.creado)}</span>
+      </div>
+      <p class="m-0 text-xs text-white/40">CID: <code class="break-all">${escapar(o.cid)}</code> · Campaña <code>${escapar(o.campania.slice(0, 8))}…</code></p>
+      <div class="mt-1">
+        <button type="button" class="boton-neon presionable cursor-pointer rounded-md px-4 py-2 text-xs font-bold uppercase tracking-wider disabled:cursor-wait disabled:opacity-60" data-restaurar>Restaurar</button>
+      </div>
+    `;
+    tarjeta.querySelector('[data-restaurar]')!.addEventListener('click', async (e) => {
+      (e.currentTarget as HTMLButtonElement).disabled = true;
+      await accion({ accion: 'restaurar', campania: o.campania, ladrillo: o.ladrillo, cid: o.cid }, `Recuerdo del ladrillo #${o.ladrillo} restaurado.`);
+    });
+    return tarjeta;
+  }
+
+  async function cargar() {
+    listaReportes.innerHTML = '<div class="skeleton h-24"></div>';
+    listaOcultos.innerHTML = '<div class="skeleton h-24"></div>';
+    try {
+      const datos = await getJSON<{ reportes: Reporte[]; ocultos: Oculto[] }>('/api/admin/moderacion');
+      listaReportes.innerHTML = '';
+      listaOcultos.innerHTML = '';
+      if (!datos.reportes.length) {
+        listaReportes.innerHTML = '<p class="m-0 text-sm text-white/60">No hay reportes pendientes. Cuando alguien reporte un recuerdo, aparece acá.</p>';
+      } else {
+        datos.reportes.forEach((r) => listaReportes.appendChild(tarjetaReporte(r)));
+      }
+      if (!datos.ocultos.length) {
+        listaOcultos.innerHTML = '<p class="m-0 text-sm text-white/60">No hay recuerdos ocultos.</p>';
+      } else {
+        datos.ocultos.forEach((o) => listaOcultos.appendChild(tarjetaOculto(o)));
+      }
+    } catch (err) {
+      listaReportes.innerHTML = '';
+      const error = document.createElement('p');
+      error.className = 'm-0 text-sm text-rosa';
+      error.textContent = (err as Error).message;
+      listaReportes.appendChild(error);
+      listaOcultos.innerHTML = '';
+    }
+  }
+
+  let arrancado = false;
+  function inicializar() {
+    if (arrancado) return;
+    arrancado = true;
+    cargar();
+  }
+
+  $('[data-panel-moderacion] [data-recargar]').addEventListener('click', cargar);
+  document.addEventListener('admin:sesion', inicializar);
+  // Si la pestaña se abre después de iniciada la sesión, igual carga al primer clic.
+  document.querySelector('[data-tab="moderacion"]')?.addEventListener('click', inicializar);
+</script>

@@ -1,8 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import Tarjeta from '../components/ui/Tarjeta.astro';
+import Modal from '../components/ui/Modal.astro';
+import { campaniaActiva } from '../contracts/config';
 import { datos } from '../lib/datos';
 import { leerRecuerdo, urlGateway } from '../lib/ipfs';
+import { ocultosDeCampania } from '../lib/moderacion';
 import type { Ladrillo, Recuerdo } from '../lib/tipos';
 
 export const prerender = false;
@@ -18,12 +21,19 @@ try {
   fallo = true;
 }
 
+const campaniaId = await campaniaActiva();
+const ocultos = ocultosDeCampania(campaniaId);
+const esOculto = (l: Ladrillo) => ocultos.get(l.id) === l.recuerdoCid;
+
 const paginas = Math.max(1, Math.ceil(ladrillos.length / POR_PAGINA));
 const pedida = Number(Astro.url.searchParams.get('pagina') ?? 1);
 const pagina = Number.isInteger(pedida) ? Math.min(Math.max(1, pedida), paginas) : 1;
 const visibles = ladrillos.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
-const recuerdos: { l: Ladrillo; r: Recuerdo | null }[] = await Promise.all(
-  visibles.map(async (l) => ({ l, r: await leerRecuerdo(l.recuerdoCid).catch(() => null) })),
+const recuerdos: { l: Ladrillo; r: Recuerdo | null; oculto: boolean }[] = await Promise.all(
+  visibles.map(async (l) => {
+    if (esOculto(l)) return { l, r: null, oculto: true };
+    return { l, r: await leerRecuerdo(l.recuerdoCid).catch(() => null), oculto: false };
+  }),
 );
 import { formatearFecha } from '../lib/formato';
 const fecha = formatearFecha;
@@ -58,19 +68,41 @@ Astro.response.headers.set('Cache-Control', 'public, s-maxage=30, stale-while-re
         </div>
       ) : (
         <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {recuerdos.map(({ l, r }, i) => (
-            <a href={`/ladrillo/${l.id}`} data-revelar style={`transition-delay: ${(i % 3) * 90}ms`} class="presionable block rounded-xl text-inherit no-underline">
-              <Tarjeta class="flex flex-col">
-                {r?.imagenCid && (
-                  <img src={urlGateway(r.imagenCid)} alt={`Foto del recuerdo de ${r.alias ?? 'un vecino'}, ladrillo #${l.id}`} loading="lazy" decoding="async" width="800" height="600" class="mb-4 aspect-[4/3] w-full border-2 border-junta object-cover" />
-                )}
-                <p class="m-0 flex-1 text-lg">{r ? `“${r.texto}”` : 'Este recuerdo no se pudo cargar desde IPFS en este momento.'}</p>
-                <p class:list={['m-0 mt-6 text-sm uppercase tracking-wider', COLORES[i % COLORES.length]]}>
-                  {r?.alias ?? 'Anónimo'} · Ladrillo #{l.id}
-                </p>
-                <p class="m-0 text-xs text-white/60">{fecha(l.fecha)}</p>
-              </Tarjeta>
-            </a>
+          {recuerdos.map(({ l, r, oculto }, i) => (
+            <div data-revelar style={`transition-delay: ${(i % 3) * 90}ms`} class="relative">
+              <a href={`/ladrillo/${l.id}`} class="presionable block rounded-xl text-inherit no-underline">
+                <Tarjeta class="flex h-full flex-col">
+                  {oculto ? (
+                    <>
+                      <p class="m-0 flex-1 text-lg text-white/60">Este recuerdo se ocultó por moderación. El aporte sigue registrado.</p>
+                      <p class="m-0 mt-6 text-sm uppercase tracking-wider text-white/50">Ladrillo #{l.id}</p>
+                    </>
+                  ) : (
+                    <>
+                      {r?.imagenCid && (
+                        <img src={urlGateway(r.imagenCid)} alt={`Foto del recuerdo de ${r.alias ?? 'un vecino'}, ladrillo #${l.id}`} loading="lazy" decoding="async" width="800" height="600" class="mb-4 aspect-[4/3] w-full border-2 border-junta object-cover" />
+                      )}
+                      <p class="m-0 flex-1 text-lg">{r ? `“${r.texto}”` : 'Este recuerdo no se pudo cargar desde IPFS en este momento.'}</p>
+                      <p class:list={['m-0 mt-6 text-sm uppercase tracking-wider', COLORES[i % COLORES.length]]}>
+                        {r?.alias ?? 'Anónimo'} · Ladrillo #{l.id}
+                      </p>
+                    </>
+                  )}
+                  <p class="m-0 text-xs text-white/60">{fecha(l.fecha)}</p>
+                </Tarjeta>
+              </a>
+              {!oculto && r && (
+                <button
+                  type="button"
+                  class="absolute right-3 top-3 z-10 min-h-11 cursor-pointer rounded-md border border-white/15 bg-noche/80 px-2 py-1 text-xs text-white/50 backdrop-blur-sm hover:border-rosa hover:text-rosa"
+                  data-reportar-ladrillo={l.id}
+                  data-reportar-cid={l.recuerdoCid}
+                  aria-label={`Reportar el recuerdo del ladrillo #${l.id}`}
+                >
+                  Reportar
+                </button>
+              )}
+            </div>
           ))}
         </div>
       )
@@ -106,4 +138,94 @@ Astro.response.headers.set('Cache-Control', 'public, s-maxage=30, stale-while-re
       )
     }
   </div>
+
+  <Modal id="modal-reporte" titulo="Reportar este recuerdo">
+    <form data-form-reporte class="grid gap-4" novalidate>
+      <p class="m-0 text-sm text-white/70">Ladrillo <strong data-reporte-numero>—</strong></p>
+      <fieldset class="m-0 grid gap-2 border-none p-0">
+        <legend class="mb-1 text-sm font-bold">¿Por qué lo reportás?</legend>
+        {[
+          ['datos-personales', 'Tiene datos personales o de terceros'],
+          ['menores', 'Tiene una foto de menores'],
+          ['ofensivo', 'Es ofensivo o discriminatorio'],
+          ['intimo', 'Tiene contenido íntimo'],
+          ['spam', 'Es spam o publicidad'],
+          ['otro', 'Otro motivo'],
+        ].map(([valor, etiqueta], i) => (
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-white/80">
+            <input type="radio" name="motivo" value={valor} required={i === 0} class="h-5 w-5 accent-[var(--color-primario)]" />
+            {etiqueta}
+          </label>
+        ))}
+      </fieldset>
+      <div class="grid gap-1">
+        <label for="reporte-detalle" class="text-sm font-bold">Detalle (opcional)</label>
+        <textarea id="reporte-detalle" name="detalle" rows="3" maxlength="300" class="caja w-full resize-y px-3 py-2 text-sm" placeholder="Contanos brevemente qué viste"></textarea>
+        <small class="text-white/50">Hasta 300 caracteres.</small>
+      </div>
+      <p class="caja m-0 p-3 text-sm text-white/60">
+        Un administrador revisa cada reporte. Si corresponde, ocultamos el recuerdo de esta web; lo que ya está en IPFS puede seguir existiendo en otras copias.
+      </p>
+      <p class="m-0 text-sm font-bold text-rosa" data-reporte-error role="alert"></p>
+      <div class="flex flex-wrap gap-3">
+        <button type="submit" class="boton-ladrillo presionable cursor-pointer rounded-md px-5 py-3 text-sm font-bold uppercase tracking-wider disabled:cursor-wait disabled:opacity-60" data-reporte-enviar>
+          Enviar reporte
+        </button>
+      </div>
+    </form>
+  </Modal>
 </Base>
+
+<script>
+  // Reporte desde el archivo: un solo diálogo compartido; cada botón fija el ladrillo.
+  const modalReporte = document.getElementById('modal-reporte') as HTMLDialogElement | null;
+  const formReporte = document.querySelector<HTMLFormElement>('[data-form-reporte]');
+  let ladrilloActual: number | null = null;
+  let cidActual = '';
+
+  document.querySelectorAll<HTMLButtonElement>('[data-reportar-ladrillo]').forEach((boton) => {
+    boton.addEventListener('click', () => {
+      ladrilloActual = Number(boton.dataset.reportarLadrillo);
+      cidActual = boton.dataset.reportarCid ?? '';
+      const numero = formReporte?.querySelector<HTMLElement>('[data-reporte-numero]');
+      if (numero) numero.textContent = `#${ladrilloActual}`;
+      modalReporte?.showModal();
+      modalReporte?.querySelector<HTMLInputElement>('input[name="motivo"]')?.focus();
+    });
+  });
+
+  formReporte?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (ladrilloActual === null) return;
+    const boton = formReporte.querySelector<HTMLButtonElement>('[data-reporte-enviar]')!;
+    const errorEl = formReporte.querySelector<HTMLElement>('[data-reporte-error]')!;
+    const motivo = formReporte.querySelector<HTMLInputElement>('input[name="motivo"]:checked')?.value;
+    errorEl.textContent = '';
+    if (!motivo) {
+      errorEl.textContent = 'Elegí un motivo de la lista.';
+      return;
+    }
+    boton.disabled = true;
+    try {
+      const res = await fetch('/api/reportar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ladrillo: ladrilloActual,
+          cid: cidActual,
+          motivo,
+          detalle: (formReporte.querySelector<HTMLTextAreaElement>('[name="detalle"]')?.value ?? '').trim() || undefined,
+        }),
+      });
+      const datos = (await res.json().catch(() => ({}))) as { error?: string; mensaje?: string };
+      if (!res.ok) throw new Error(datos.error ?? 'No se pudo enviar el reporte. Probá de nuevo.');
+      modalReporte?.close();
+      formReporte.reset();
+      window.dispatchEvent(new CustomEvent('pv:toast', { detail: { mensaje: datos.mensaje ?? 'Gracias por avisar. Un administrador va a revisar el recuerdo.', tipo: 'exito' } }));
+    } catch (err) {
+      errorEl.textContent = (err as Error).message;
+    } finally {
+      boton.disabled = false;
+    }
+  });
+</script>

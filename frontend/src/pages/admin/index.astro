@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import PanelCampanias from '../../components/admin/PanelCampanias.astro';
 import PanelFirmantes from '../../components/admin/PanelFirmantes.astro';
+import PanelModeracion from '../../components/admin/PanelModeracion.astro';
 import { ADMIN_WEB, ADMIN_CLAVE } from 'astro:env/server';
 
 export const prerender = false;
@@ -74,6 +75,7 @@ const hayClave = !!ADMIN_CLAVE;
         <div class="mt-6 flex flex-wrap items-center gap-2" role="tablist" aria-label="Secciones del panel">
           <button type="button" role="tab" aria-selected="true" class="boton-ladrillo presionable cursor-pointer rounded-md px-4 py-2 text-xs font-bold uppercase tracking-wider" data-tab="campanias">Campañas</button>
           <button type="button" role="tab" aria-selected="false" class="boton-neon presionable cursor-pointer rounded-md px-4 py-2 text-xs font-bold uppercase tracking-wider" data-tab="firmantes">Firmantes</button>
+          <button type="button" role="tab" aria-selected="false" class="boton-neon presionable cursor-pointer rounded-md px-4 py-2 text-xs font-bold uppercase tracking-wider" data-tab="moderacion">Moderación</button>
           <button type="button" class="ml-auto cursor-pointer rounded-md px-3 py-2 text-xs font-bold uppercase tracking-wider text-white/50 hover:text-white" data-salir>Cerrar sesión</button>
         </div>
         <div data-seccion="campanias" class="mt-6">
@@ -81,6 +83,9 @@ const hayClave = !!ADMIN_CLAVE;
         </div>
         <div data-seccion="firmantes" class="mt-6" hidden>
           <PanelFirmantes />
+        </div>
+        <div data-seccion="moderacion" class="mt-6" hidden>
+          <PanelModeracion />
         </div>
       </div>
     </Base>

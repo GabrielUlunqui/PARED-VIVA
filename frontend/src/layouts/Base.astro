@@ -24,6 +24,8 @@ const enlaces = [
   { href: '/archivo', texto: 'Archivo' },
   { href: '/firmantes', texto: 'Firmantes' },
   { href: '/mi-aporte', texto: 'Mi aporte' },
+  { href: '/guardianes', texto: 'Guardianes' },
+  { href: '/cartel', texto: 'Cartel' },
 ];
 ---
 
@@ -50,17 +52,17 @@ const enlaces = [
       Demo en Stellar testnet: sin dinero real, sin inversión ni rendimiento.{usandoEnsayo && ' · Campaña de ensayo'}
     </p>
     <header class:list={['top-0 z-40 px-3 pt-3 md:px-4', completo ? 'fixed inset-x-0' : 'sticky']}>
-      <div class="cartel mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 !px-4 !pb-2 !pt-6 backdrop-blur-md md:flex-nowrap md:!px-6">
+      <div class="cartel mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 !px-4 !pb-2 !pt-6 backdrop-blur-md lg:flex-nowrap md:!px-6">
         <a href="/" class="inline-flex min-h-[44px] items-center font-display text-3xl tracking-wide text-white no-underline">
           PARED <span class="neon text-rosa">VIVA</span>
         </a>
-        <nav class="order-3 flex w-full flex-wrap justify-between border-t border-white/10 pt-1 text-xs uppercase tracking-[0.1em] md:order-none md:w-auto md:flex-nowrap md:justify-start md:gap-6 md:border-0 md:pt-0 md:text-sm md:tracking-[0.2em]">
+        <nav class="order-3 grid w-full grid-cols-3 border-t border-white/10 pt-1 text-center text-xs uppercase tracking-[0.1em] sm:grid-cols-6 lg:order-none lg:flex lg:w-auto lg:gap-4 lg:border-0 lg:pt-0 lg:text-sm lg:tracking-[0.12em] xl:gap-6 xl:tracking-[0.2em]">
           {
             enlaces.map((e) => (
               <a
                 href={e.href}
                 class:list={[
-                  'inline-flex min-h-[44px] items-center whitespace-nowrap px-1 no-underline transition-colors',
+                  'inline-flex min-h-[44px] items-center justify-center whitespace-nowrap px-1 no-underline transition-colors',
                   ruta === e.href ? 'neon text-ambar' : 'text-white/60 hover:text-white',
                 ]}
                 aria-current={ruta === e.href ? 'page' : undefined}
@@ -83,7 +85,7 @@ const enlaces = [
         <p class="m-0">Memoria del barrio, ladrillo por ladrillo · Construido en Stellar</p>
         <nav class="m-0 mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1" aria-label="Enlaces del pie">
           {
-            [...enlaces, { href: '/guardianes', texto: 'Guardianes' }, { href: '/cartel', texto: 'Cartel con QR' }, ...(adminActivo ? [{ href: '/admin', texto: 'Admin' }] : [])].map((e) => (
+            [...enlaces, ...(adminActivo ? [{ href: '/admin', texto: 'Admin' }] : [])].map((e) => (
               <a href={e.href} class="inline-flex min-h-[44px] items-center text-white/50 no-underline transition-colors hover:text-ambar md:min-h-0">
                 {e.texto}
               </a>

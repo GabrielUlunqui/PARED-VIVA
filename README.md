@@ -10,7 +10,31 @@
 
 ## Probalo en 5 minutos (testnet)
 
+**Demo en vivo: [URL pública a completar]**
+
 Pared Viva está desplegado en **Stellar Testnet**. No uses fondos reales.
+
+### Qué hace, en cinco líneas
+
+- Adoptás un ladrillo digital del mural y dejás un recuerdo (texto/foto) que queda guardado en IPFS para siempre.
+- Tu donación en USDC queda en un escrow en el contrato, no en manos de nadie.
+- Si la campaña llega a la meta, el restaurador cobra por hitos y solo cuando 2 de 3 firmantes del barrio aprueban.
+- Si no se llega a la meta, recuperás todo tu aporte directamente del contrato.
+- El excedente y la venta de láminas alimentan un fondo de mantenimiento del barrio, y los donantes ("guardianes") eligen la próxima pared.
+
+### Flujo del dinero
+
+```mermaid
+flowchart LR
+    V[Vecino dona USDC] --> E[Escrow pared-viva]
+    E -->|Meta alcanzada| F{2 de 3 firmantes}
+    F -->|Aprueban hito| R[Restaurador cobra por hitos]
+    E -->|No llega a la meta| RB[Reembolso al donante]
+    R --> X[Excedente]
+    X --> FB[fondo-barrio]
+    L[Venta de láminas] --> FB
+    FB --> M[Mantenimiento y próxima pared elegida por guardianes]
+```
 
 ### Contratos
 
@@ -57,13 +81,18 @@ Si la dirección es externa (por ejemplo Freighter), primero agregá la trustlin
 
 ## Documentación
 
-- [Modelo de negocio](docs/modelo-de-negocio.md)
-- [Marco legal](docs/legal.md) y [borradores de documentos legales](docs/legal/)
-- [Plan de trabajo](PLAN_DE_TRABAJO.md)
-- [Runbook de la demo](docs/runbook-demo.md)
-- [Borrador de entrega en Apex](docs/entrega-apex.md)
-- [Seguridad](SECURITY.md)
-- [Contribución](CONTRIBUTING.md)
+Índice completo en [docs/README.md](docs/README.md):
+
+- [Pitch](docs/demo/pitch.md) — la presentación del proyecto
+- [Runbook de la demo](docs/demo/runbook-demo.md) — guion de la demo en vivo
+- [Entrega en Apex](docs/demo/entrega-apex.md) — borrador del formulario
+- [Modelo de negocio](docs/negocio/modelo-de-negocio.md) — sostenibilidad post-hackathon
+- [Marco legal](docs/legal.md) y [borradores legales](docs/legal/) — reglas, términos, privacidad, consentimientos
+- [Prototipos de diseño](docs/diseno/prototipos/) — exploraciones visuales descartadas
+- [Plan de trabajo](docs/PLAN_DE_TRABAJO.md) — interno, histórico de la hackathon
+- [Frontend](frontend/README.md) y [contratos](soroban/README.md) — documentación técnica de cada parte
+- [PARCHES de contratos](soroban/PARCHES.md) — mejoras de auditoría listas para post-demo
+- [Seguridad](SECURITY.md) · [Contribución](CONTRIBUTING.md)
 
 ---
 
@@ -289,7 +318,7 @@ El esqueleto con estos tipos, los errores y todas las firmas está en `soroban/c
 - `overflow-checks = true` ya está activado en el perfil release del workspace.
 - Las entradas `persistent` vencen si no se renueva su TTL: el contrato llama a `extend_ttl` al escribir ladrillos, aportes y guardianes.
 
-**Eventos** (para que el frontend actualice el mural en vivo): `donacion`, `hito_ok`, `hito_pago`, `reembolso`. Topics, datos y códigos de error en [PLAN_DE_TRABAJO.md §4.1](PLAN_DE_TRABAJO.md#41-interfaz-del-contrato-pared-viva-dueño-a).
+**Eventos** (para que el frontend actualice el mural en vivo): `donacion`, `hito_ok`, `hito_pago`, `reembolso`. Topics, datos y códigos de error en [PLAN_DE_TRABAJO.md §4.1](docs/PLAN_DE_TRABAJO.md#41-interfaz-del-contrato-pared-viva-dueño-a).
 
 ### 6.3 `fondo-barrio` — Fondo, láminas y votación (fase 2)
 
@@ -396,11 +425,12 @@ La red RPC, el network passphrase y los IDs de los contratos no se leen desde `.
 
 ## 9. Estructura del repositorio
 
-La letra indica el dueño según [PLAN_DE_TRABAJO.md](PLAN_DE_TRABAJO.md). Los `TODO [A3]`, `TODO [B5]`, etc. en el código apuntan a la tarea del plan.
+La letra indica el dueño según [PLAN_DE_TRABAJO.md](docs/PLAN_DE_TRABAJO.md). Los `TODO [A3]`, `TODO [B5]`, etc. en el código apuntan a la tarea del plan.
 
 ```
 PARED VIVA/
-├── README.md · PLAN_DE_TRABAJO.md
+├── README.md · CONTRIBUTING.md · SECURITY.md
+├── docs/                    # pitch, demo, legal, negocio, prototipos, plan histórico
 ├── docs/pitch.md                        C
 ├── frontend/                            Astro (adapter Node)
 │   ├── astro.config.mjs · package.json  C
@@ -526,7 +556,7 @@ stellar contract bindings typescript --network testnet --contract-id pared-viva 
 
 ## 12. Forma de trabajo
 
-> El plan detallado para 3 integrantes (tareas, propiedad de archivos, interfaces e integración) está en [PLAN_DE_TRABAJO.md](PLAN_DE_TRABAJO.md).
+> El plan detallado para 3 integrantes (tareas, propiedad de archivos, interfaces e integración) está en [PLAN_DE_TRABAJO.md](docs/PLAN_DE_TRABAJO.md).
 
 ### Roles
 
@@ -599,7 +629,7 @@ Una tarea está terminada cuando: funciona en testnet, tiene tests (si es contra
 4. **Memoria (30 s):** se abre el ladrillo donado: el recuerdo, con su hash on-chain. "Nadie puede alterarlo."
 5. **El diferencial (45 s):** venta de una lámina con reparto automático; los guardianes votan la próxima pared. "Ellos financian un mural. Nosotros, un barrio."
 
-> Tener preparado: cuentas de testnet fondeadas, campaña desplegada y **sembrada cerca de la meta** (con el faltante alineado al monto de la donación en vivo), y un video de respaldo por si falla la conexión. Ver [runbook de la demo](docs/runbook-demo.md).
+> Tener preparado: cuentas de testnet fondeadas, campaña desplegada y **sembrada cerca de la meta** (con el faltante alineado al monto de la donación en vivo), y un video de respaldo por si falla la conexión. Ver [runbook de la demo](docs/demo/runbook-demo.md).
 
 ## 15. Riesgos y decisiones
 

@@ -6,7 +6,7 @@
 2. Cada tarea usa una rama con prefijo del integrante: `a/...`, `b/...`, `c/...`.
 3. Un PR chico por tarea del plan (`A3`, `B5`, `C2`, etc.).
 4. Revisión cruzada: A revisa B, B revisa C, C revisa A.
-5. No tocar archivos de otro dueño salvo acuerdo explícito. El mapa está en `PLAN_DE_TRABAJO.md` §3 y el esquema de CODEOWNERS en §11.
+5. No tocar archivos de otro dueño salvo acuerdo explícito. El mapa está en `docs/PLAN_DE_TRABAJO.md` §3 y el esquema de CODEOWNERS en §11.
 6. Mensajes de commit: `[A3] descripción corta`.
 7. Commits, PRs y pushes **sin** trailers "Generated with ..." ni `Co-Authored-By`.
 

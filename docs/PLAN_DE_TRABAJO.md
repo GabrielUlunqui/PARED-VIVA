@@ -1,3 +1,5 @@
+> **Nota:** este es el plan de trabajo interno e histórico del equipo durante la hackathon; se conserva como registro. La documentación para jurados está en el [README principal](../README.md) y en el [índice de docs](README.md).
+
 # Pared Viva — Plan de trabajo para 3 integrantes
 
 Este documento divide el desarrollo en **tres frentes independientes** para que cada integrante avance solo, sin pisar archivos de los demás. La idea, la arquitectura y los contratos están en el [README](README.md); acá está **quién hace qué, en qué orden y cómo se integra**.

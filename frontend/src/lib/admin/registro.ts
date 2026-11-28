@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname, join } from 'node:path';
 import { FIRMANTE1_SECRETO, FIRMANTE2_SECRETO, FIRMANTE3_SECRETO } from 'astro:env/server';
 import { Keypair, StrKey } from '@stellar/stellar-sdk';
-import { CONTRATOS } from '../../contracts/config';
+import { CONTRATOS, IDS } from '../../contracts/config';
 
 const SECRETOS_ENV = [FIRMANTE1_SECRETO, FIRMANTE2_SECRETO, FIRMANTE3_SECRETO];
 
@@ -36,9 +36,10 @@ interface Registro {
   wasmInstalado?: string;
 }
 
-// Ids fijos de config.ts: se registran siempre las dos, use el build el env que use.
-const ID_OFICIAL = 'CD3ZVQAQKTT3F3OW6DL6LQA4CDD4IEWGHRG4ZZDZJZTXQRJ5DIZXC6RE';
-const ID_ENSAYO = 'CCSMURJVJBEVNCULQTYHGQP7JTNWA5SZGYHQGI5WPBUV6TEQS7K2ZTTP';
+// Ids de config.ts: se registran siempre las dos, use el build el env que use.
+// Se leen de config.ts (sin duplicar) para que una campaña nueva no quede vieja acá.
+const ID_OFICIAL = IDS.paredViva;
+const ID_ENSAYO = IDS.paredVivaEnsayo;
 
 function semilla(): Registro {
   const campanias: CampaniaRegistrada[] = [

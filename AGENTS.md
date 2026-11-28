@@ -11,4 +11,4 @@
 
 ## Organización
 
-- Propiedad de archivos y tareas por integrante en `PLAN_DE_TRABAJO.md`. Los `TODO [A3]`, `TODO [B5]`, etc. apuntan a esas tareas.
+- Propiedad de archivos y tareas por integrante en `docs/PLAN_DE_TRABAJO.md`. Los `TODO [A3]`, `TODO [B5]`, etc. apuntan a esas tareas.

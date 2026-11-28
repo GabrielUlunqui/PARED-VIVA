@@ -20,7 +20,7 @@ Pared Viva está desplegado en **Stellar Testnet**. No uses fondos reales.
 - Tu donación en USDC queda en un escrow en el contrato, no en manos de nadie.
 - Si la campaña llega a la meta, el restaurador cobra por hitos y solo cuando 2 de 3 firmantes del barrio aprueban.
 - Si no se llega a la meta, recuperás todo tu aporte directamente del contrato.
-- El excedente y la venta de láminas alimentan un fondo de mantenimiento del barrio, y los donantes ("guardianes") eligen la próxima pared.
+- El excedente y la venta de láminas alimentan un fondo de mantenimiento del barrio, y los donantes ("guardianes") votan qué pared proponer después, como consulta comunitaria (por ahora en el contrato `fondo-barrio`; la pantalla web de votación es el próximo paso).
 
 ### Flujo del dinero
 
@@ -55,9 +55,9 @@ npm ci
 npm run dev
 ```
 
-Abrí http://localhost:4321, instalá [Freighter](https://www.freighter.app/) y configurá la wallet en **Testnet**. Para subir recuerdos reales a IPFS también hace falta `PINATA_JWT` en `.env` (nunca se commitea).
+Abrí http://localhost:4321 y tocá **Conectar billetera → Billetera de prueba**: se crea en el navegador, se fondea con XLM de Friendbot y recibe 100 USDC de prueba del grifo (`/api/grifo`, necesita `GRIFO_SECRETO` en `.env`). No hace falta instalar nada. Si preferís [Freighter](https://www.freighter.app/), configurala en **Testnet**. Para subir recuerdos reales a IPFS también hace falta `PINATA_JWT` en `.env` (nunca se commitea).
 
-### Conseguir XLM y USDC de prueba
+### Conseguir XLM y USDC de prueba por CLI (opcional)
 
 - XLM de testnet: creá/fondeá una identidad con `stellar keys generate <nombre> --network testnet --fund` o usá Friendbot para una cuenta `G...`.
 - USDC de prueba del demo, desde `soroban/`:
@@ -70,14 +70,16 @@ Si la dirección es externa (por ejemplo Freighter), primero agregá la trustlin
 
 ### Recorrido de la demo
 
-1. Conectá Freighter en la laptop de presentación.
-2. Elegí un ladrillo libre, dejá un recuerdo y firmá la donación.
+1. Conectá la billetera de prueba (o Freighter) en la laptop de presentación.
+2. Elegí un ladrillo libre, dejá un recuerdo y donás 20 USDC: la campaña completa la meta.
 3. Esperá la confirmación y mirá cómo se pinta el mural.
-4. Abrí `/ladrillo/<id>` para ver el recuerdo y su CID/hash.
-5. Entrá a `/firmantes` para revisar los hitos 40/30/30 y la aprobación 2 de 3.
-6. Verificá la transacción en Stellar Expert.
+4. Abrí `/ladrillo/<id>` para ver el recuerdo y su CID en IPFS.
+5. Entrá a `/firmantes`: con el panel "Firmar como firmante de demo", el firmante 1 aprueba (no pasa nada) y el firmante 2 aprueba y el restaurador cobra el primer hito.
+6. Verificá el comprobante público en Stellar Expert.
 
-**Decisión de demo:** el QR del mural abre `/ladrillo/[id]` y el mural en modo lectura, de modo que funcione en cualquier celular sin instalar wallet. La donación en vivo se firma desde la laptop con Freighter.
+Otras páginas: `/archivo` (todos los recuerdos), `/mi-aporte` (tu aporte y reembolso), `/guardianes`, `/cartel` (afiche A4 con QR), `/reglas`, `/terminos`, `/privacidad` y `/admin` (crear campañas, firmantes y moderación; se activa con `ADMIN_WEB=true`). Guion completo en el [runbook de la demo](docs/demo/runbook-demo.md).
+
+**Decisión de demo:** el QR del cartel abre el sitio en cualquier celular sin instalar nada.
 
 ## Documentación
 

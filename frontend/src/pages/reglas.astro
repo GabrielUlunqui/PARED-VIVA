@@ -1,0 +1,208 @@
+---
+import Base from '../layouts/Base.astro';
+import AvisoLegal from '../components/legal/AvisoLegal.astro';
+import { Client } from '../contracts/pared-viva/src/index';
+import { RED, CONTRATOS } from '../contracts/config';
+import { campaniaActivaServidor } from '../lib/admin/registro';
+
+export const prerender = false;
+
+const abreviar = (d: string) => `${d.slice(0, 6)}…${d.slice(-4)}`;
+const aUsdc = (u: bigint) => {
+  const entero = u / 10_000_000n;
+  const resto = u % 10_000_000n;
+  if (resto === 0n) return entero.toString();
+  return `${entero}.${resto.toString().padStart(7, '0').replace(/0+$/, '')}`;
+};
+
+interface Datos {
+  meta: string;
+  minimo: string;
+  hitos: string[];
+  hitoActual: number;
+  fecha: string;
+  ladrillos: number;
+  recaudado: string;
+  firmantes: string[];
+  restaurador: string | null;
+  estado: string;
+}
+
+let datos: Datos | null = null;
+try {
+  const id = campaniaActivaServidor();
+  const cliente = new Client({ contractId: id, rpcUrl: RED.rpcUrl, networkPassphrase: RED.passphrase });
+  const [{ result: r }, { result: firmantes }] = await Promise.all([cliente.estado(), cliente.firmantes()]);
+  // El método restaurador no está en todos los despliegues del contrato: se intenta solo si existe.
+  let restaurador: string | null = null;
+  try {
+    const metodo = (cliente as unknown as { restaurador?: () => Promise<{ result: string }> }).restaurador;
+    if (metodo) restaurador = (await metodo.call(cliente)).result;
+  } catch {
+    restaurador = null;
+  }
+  datos = {
+    meta: aUsdc(BigInt(r.meta.toString())),
+    minimo: aUsdc(BigInt(r.aporte_minimo.toString())),
+    hitos: r.hitos.map((h) => aUsdc(BigInt(h.toString()))),
+    hitoActual: r.hito_actual,
+    fecha: new Date(Number(r.fecha_limite) * 1000).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }),
+    ladrillos: r.filas * r.columnas,
+    recaudado: aUsdc(BigInt(r.recaudado.toString())),
+    firmantes: firmantes as string[],
+    restaurador,
+    estado: (r.estado as { tag?: string }).tag ?? String(r.estado),
+  };
+} catch {
+  datos = null;
+}
+
+const explorador = RED.explorador;
+const indice = [
+  ['#objetivo', 'Objetivo'],
+  ['#meta', 'Meta y ladrillos'],
+  ['#hitos', 'Hitos y firmantes'],
+  ['#si-no-se-llega', 'Si no se llega a la meta'],
+  ['#excedente', 'Excedente y fondo del barrio'],
+  ['#recuerdos', 'Recuerdos públicos'],
+  ['#guardianes', 'Guardianes y votación'],
+  ['#imprevistos', 'Imprevistos'],
+  ['#contacto', 'Contacto'],
+];
+---
+
+<Base titulo="Reglas de la campaña" descripcion="Reglas de la campaña de Pared Viva: meta, hitos, firmantes, reembolsos y qué pasa con tu aporte. Prototipo en Stellar testnet.">
+  <p class="etiqueta m-0">Documento público</p>
+  <h1 class="m-0 mt-1">Reglas de la campaña</h1>
+  <AvisoLegal />
+
+  <nav class="caja m-0 mt-6 p-4" aria-label="Índice">
+    <p class="etiqueta m-0 mb-2">Índice</p>
+    <ul class="m-0 grid list-none gap-1 p-0 md:grid-cols-3">
+      {indice.map(([href, texto]) => (
+        <li><a href={href} class="text-sm">{texto}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  {!datos && (
+    <p class="caja m-0 mt-6 p-3 text-sm text-white/70">
+      No pudimos leer los valores de la campaña en la red en este momento. Abajo van las reglas generales; los números exactos se publican en la página principal.
+    </p>
+  )}
+
+  <article class="legal mt-6 grid gap-8">
+    <section id="objetivo">
+      <h2>1. Objetivo</h2>
+      <p>
+        Reunir aportes para restaurar el mural del barrio mediante el restaurador
+        {datos?.restaurador ? (
+          <> (<a href={`${explorador}/account/${datos.restaurador}`} target="_blank" rel="noopener">{abreviar(datos.restaurador)}</a> en el explorador)</>
+        ) : (
+          ' de la campaña'
+        )}, con autorización del autor y del propietario de la pared. Los datos de la entidad responsable, la descripción exacta del mural y las autorizaciones formales están <strong>a definir antes de operar con dinero real</strong>: esta instancia es una demostración en testnet.
+      </p>
+    </section>
+
+    <section id="meta">
+      <h2>2. Meta, aporte mínimo y ladrillos</h2>
+      {datos ? (
+        <ul>
+          <li>Meta: <strong>{datos.meta} USDC</strong> (recaudado al momento: {datos.recaudado} USDC — estado: {datos.estado}).</li>
+          <li>Aporte mínimo por ladrillo: <strong>{datos.minimo} USDC</strong>.</li>
+          <li>El mural digital se divide en <strong>{datos.ladrillos} ladrillos</strong>.</li>
+          <li>Fecha límite: <strong>{datos.fecha}</strong>.</li>
+        </ul>
+      ) : (
+        <p>La campaña tiene una meta en USDC, un aporte mínimo por ladrillo, una grilla de ladrillos digitales y una fecha límite, todo publicado en la página principal. En la demo testnet estos montos no tienen valor real.</p>
+      )}
+      <p>Cada aporte adopta un ladrillo disponible y puede dejar un recuerdo. Adoptar un ladrillo <strong>no da propiedad</strong> sobre el mural físico ni sobre la obra.</p>
+    </section>
+
+    <section id="hitos">
+      <h2>3. Hitos y firmantes</h2>
+      <p>
+        Los aportes quedan guardados en el contrato de la campaña (una especie de alcancía digital automática): nadie del equipo puede retirarlos a mano. La plata se libera al restaurador por hitos, y <strong>solo cuando la campaña llega completa a la meta</strong>.
+        {datos && <> Esta campaña tiene {datos.hitos.length} hitos: <strong>{datos.hitos.map((h) => `${h} USDC`).join(' + ')}</strong>.</>}
+      </p>
+      <p>
+        Cada hito necesita la aprobación de <strong>2 de 3 firmantes</strong> — vecinos de referencia que controlan que el trabajo avance antes de liberar la plata. La aprobación queda registrada en la red y cualquiera puede verificarla.
+        {datos && datos.firmantes.length > 0 && (
+          <>
+            {' '}Los firmantes de esta campaña son:{' '}
+            {datos.firmantes.map((f, i) => (
+              <>
+                <a href={`${explorador}/account/${f}`} target="_blank" rel="noopener">{abreviar(f)}</a>{i < datos.firmantes.length - 1 ? ', ' : '.'}
+              </>
+            ))}
+            {' '}Sus nombres y roles formales están a definir antes de operar con dinero real.
+          </>
+        )}
+      </p>
+      <p>Cada hito se aprueba contra evidencia del avance de la obra (inicio, avance intermedio y finalización); el criterio de evidencia se publicará junto a la documentación de la obra.</p>
+    </section>
+
+    <section id="si-no-se-llega">
+      <h2>4. Si no se llega a la meta</h2>
+      <p>
+        Si al vencer la fecha límite{datos && <> ({datos.fecha})</>} la campaña no alcanzó la meta, cada persona puede <strong>recuperar exactamente lo que aportó</strong> desde la página <a href="/mi-aporte">Mi aporte</a>, con la misma billetera con la que donó. El contrato devuelve el monto registrado a tu favor; no hay retenciones del equipo. Tené en cuenta que la red cobra una comisión mínima por operación (centavos de XLM, en la demo es dinero de prueba).
+      </p>
+    </section>
+
+    <section id="excedente">
+      <h2>5. Si se supera la meta: el fondo del barrio</h2>
+      <p>
+        Lo que se junte por encima de la meta queda en el <strong>fondo de mantenimiento del mural</strong> (otro contrato, el "fondo del barrio"). Cuando los tres hitos estén completos, el excedente se transfiere íntegramente a ese fondo para cuidar la obra a futuro.
+      </p>
+    </section>
+
+    <section id="recuerdos">
+      <h2>6. Los recuerdos son públicos y permanentes</h2>
+      <p>
+        El recuerdo que dejás en tu ladrillo se guarda en IPFS (una red pública de archivos) y su identificador queda vinculado a tu ladrillo en la blockchain. <strong>Eso significa que es público y puede ser permanente: no se puede garantizar que se pueda borrar.</strong> No uses tu nombre completo ni subas datos sensibles, fotos de menores ni contenido de terceros sin permiso. Si algo infringe las reglas o recibe un reclamo, podemos ocultarlo de esta interfaz, aunque eso no borra copias externas. Más detalle en la <a href="/privacidad">política de privacidad</a>.
+      </p>
+    </section>
+
+    <section id="guardianes">
+      <h2>7. Guardianes y votación</h2>
+      <p>
+        Cada persona que aporta se vuelve <strong>guardiana</strong> del mural: un reconocimiento <strong>simbólico e intransferible</strong>, que no se puede vender ni comercializar y no da ningún derecho económico. Los guardianes proponen y votan próximas paredes, pero la votación es <strong>consultiva</strong>: no obliga al municipio, al propietario, al autor ni al restaurador.
+      </p>
+    </section>
+
+    <section id="imprevistos">
+      <h2>8. Imprevistos</h2>
+      <ul>
+        <li><strong>Si el restaurador no cumple:</strong> el contrato no puede recuperar automáticamente la plata ya liberada. Los firmantes pueden no aprobar los hitos siguientes y la entidad responsable podrá exigir la regularización según el acuerdo firmado con el restaurador (a definir antes de operar con dinero real).</li>
+        <li><strong>Si un firmante desaparece:</strong> el esquema es 2 de 3, así que la campaña sigue con dos activos. En la versión actual no hay reemplazo automático de firmantes: si desaparecen dos, los hitos futuros no podrían aprobarse y la plata no liberada podría quedar inmovilizada en el contrato. Esta limitación se informa antes de donar.</li>
+        <li><strong>Modificación de reglas:</strong> estas reglas no se modifican retroactivamente durante la campaña salvo corrección de errores o exigencia legal. Toda aclaración se publica en este sitio.</li>
+      </ul>
+    </section>
+
+    <section id="contacto">
+      <h2>9. Contacto y reclamos</h2>
+      <p>
+        El canal de contacto definitivo está a definir antes de operar con dinero real. Mientras tanto, podés dejar consultas y reclamos en el repositorio del proyecto: <a href="https://github.com/GabrielUlunqui/PARED-VIVA" target="_blank" rel="noopener">github.com/GabrielUlunqui/PARED-VIVA</a> (sección "issues").
+      </p>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .legal h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin: 0 0 0.5rem;
+  }
+  .legal p,
+  .legal li {
+    margin: 0.4rem 0 0;
+    color: rgb(243 237 228 / 0.85);
+    line-height: 1.65;
+  }
+  .legal ul {
+    padding-left: 1.2rem;
+  }
+  .legal section {
+    scroll-margin-top: 7rem;
+  }
+</style>

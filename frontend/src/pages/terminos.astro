@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import AvisoLegal from '../components/legal/AvisoLegal.astro';
+
+const indice = [
+  ['#servicio', 'Qué es Pared Viva'],
+  ['#no-inversion', 'No es inversión'],
+  ['#funcionamiento', 'Funcionamiento'],
+  ['#billetera', 'Tu billetera y tus claves'],
+  ['#recuerdos', 'Recuerdos y contenido'],
+  ['#permisos', 'Permisos y obra física'],
+  ['#reembolsos', 'Reembolsos'],
+  ['#riesgos', 'Riesgos cripto'],
+  ['#contacto', 'Contacto'],
+];
+---
+
+<Base titulo="Términos" descripcion="Términos y condiciones de uso de Pared Viva. Prototipo en Stellar testnet: sin dinero real, no es inversión ni da rendimiento.">
+  <p class="etiqueta m-0">Documento público</p>
+  <h1 class="m-0 mt-1">Términos y condiciones</h1>
+  <AvisoLegal />
+
+  <nav class="caja m-0 mt-6 p-4" aria-label="Índice">
+    <p class="etiqueta m-0 mb-2">Índice</p>
+    <ul class="m-0 grid list-none gap-1 p-0 md:grid-cols-3">
+      {indice.map(([href, texto]) => (
+        <li><a href={href} class="text-sm">{texto}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <article class="legal mt-6 grid gap-8">
+    <section id="servicio">
+      <h2>1. Qué es Pared Viva</h2>
+      <p>Pared Viva es una plataforma tecnológica para visualizar campañas comunitarias de restauración de murales, registrar aportes en la red Stellar mediante contratos inteligentes y publicar recuerdos vinculados a ladrillos digitales.</p>
+      <p><strong>Esta instancia es una demostración en Stellar testnet: los activos son tokens de prueba, sin valor económico real. No se solicita ni se acepta dinero real.</strong> La entidad responsable, CUIT, domicilio y email de contacto están a definir antes de operar con dinero real.</p>
+    </section>
+
+    <section id="no-inversion">
+      <h2>2. No es inversión</h2>
+      <p>Los aportes son donaciones solidarias. No son inversión, depósito, préstamo ni compra de valores, y no generan rendimiento, interés, dividendo, ganancia ni derecho patrimonial sobre la plataforma. El reconocimiento de "guardián" es simbólico, intransferible y no comercializable.</p>
+    </section>
+
+    <section id="funcionamiento">
+      <h2>3. Funcionamiento de la campaña</h2>
+      <p>Cada campaña tiene meta, fecha límite, ladrillos digitales, hitos, firmantes y reglas publicadas en las <a href="/reglas">reglas de la campaña</a>. El contrato inteligente registra los aportes y ejecuta reembolsos o liberaciones según esas reglas. La plataforma muestra información de la blockchain pero no garantiza confirmaciones, disponibilidad de red, compatibilidad de billeteras ni ausencia de errores.</p>
+    </section>
+
+    <section id="billetera">
+      <h2>4. Tu billetera y tus claves</h2>
+      <p>Vos conservás el control de tu billetera y tus claves. Pared Viva no custodia claves privadas ni puede recuperarlas. Si perdés tus claves podés perder acceso a reembolsos, reconocimientos o votos asociados a tu dirección.</p>
+    </section>
+
+    <section id="recuerdos">
+      <h2>5. Recuerdos y contenido</h2>
+      <p>Podés subir texto y foto como recuerdo. Tenés que aceptar el consentimiento específico de publicación y sos responsable de tener los derechos y autorizaciones correspondientes. Podemos ocultar contenido de la interfaz por motivos legales, de seguridad o moderación. Ocultarlo de la interfaz no garantiza eliminarlo de IPFS, de la blockchain ni de copias de terceros.</p>
+    </section>
+
+    <section id="permisos">
+      <h2>6. Permisos y obra física</h2>
+      <p>La restauración física depende de autorizaciones del autor, del propietario del inmueble, del restaurador, del municipio y de la autoridad patrimonial cuando corresponda. La plataforma no promete que una votación comunitaria obligue a esos terceros.</p>
+    </section>
+
+    <section id="reembolsos">
+      <h2>7. Reembolsos</h2>
+      <p>Si la campaña vence sin alcanzar la meta, el contrato habilita a cada persona a reclamar el monto registrado a su favor, según las <a href="/reglas">reglas de la campaña</a>. El reembolso solo puede ejecutarse desde la misma dirección que hizo el aporte y depende del correcto funcionamiento de la red y del contrato.</p>
+    </section>
+
+    <section id="riesgos">
+      <h2>8. Riesgos cripto</h2>
+      <ul>
+        <li>En esta demo se usan tokens de prueba en Stellar testnet: no tienen valor real y no se puede perder dinero real acá.</li>
+        <li>Si alguna vez opera con dinero real: USDC es un activo virtual referido al dólar emitido por un tercero; no es moneda de curso legal argentina ni depósito bancario, y existen riesgos de emisor, de paridad, de red, de custodia de tu billetera, de ataque informático o de indisponibilidad.</li>
+        <li>Las transacciones blockchain suelen ser irreversibles. Si enviás a una dirección equivocada o perdés tus claves, podrías perder acceso a tu aporte o reembolso.</li>
+        <li>Pared Viva no custodia tus claves ni puede revertir una transacción firmada por vos.</li>
+        <li>Antes de aportar verificá la dirección del contrato, la red, la campaña, la fecha límite y las reglas de reembolso.</li>
+      </ul>
+    </section>
+
+    <section id="contacto">
+      <h2>9. Contacto</h2>
+      <p>El canal definitivo está a definir antes de operar con dinero real. Mientras tanto: repositorio <a href="https://github.com/GabrielUlunqui/PARED-VIVA" target="_blank" rel="noopener">github.com/GabrielUlunqui/PARED-VIVA</a> (sección "issues").</p>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .legal h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin: 0 0 0.5rem;
+  }
+  .legal p,
+  .legal li {
+    margin: 0.4rem 0 0;
+    color: rgb(243 237 228 / 0.85);
+    line-height: 1.65;
+  }
+  .legal ul {
+    padding-left: 1.2rem;
+  }
+  .legal section {
+    scroll-margin-top: 7rem;
+  }
+</style>

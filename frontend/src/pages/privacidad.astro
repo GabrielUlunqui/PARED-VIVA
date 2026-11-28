@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import AvisoLegal from '../components/legal/AvisoLegal.astro';
+
+const indice = [
+  ['#responsable', 'Responsable'],
+  ['#datos', 'Datos que tratamos'],
+  ['#no-pedimos', 'Lo que no pedimos'],
+  ['#finalidades', 'Finalidades'],
+  ['#blockchain', 'Blockchain e IPFS'],
+  ['#derechos', 'Tus derechos'],
+  ['#menores', 'Menores'],
+  ['#terceros', 'Terceros y seguridad'],
+  ['#contacto', 'Contacto'],
+];
+---
+
+<Base titulo="Privacidad" descripcion="Política de privacidad de Pared Viva: qué datos se tratan, qué significa publicar en blockchain e IPFS y tus derechos.">
+  <p class="etiqueta m-0">Documento público</p>
+  <h1 class="m-0 mt-1">Política de privacidad</h1>
+  <AvisoLegal />
+
+  <nav class="caja m-0 mt-6 p-4" aria-label="Índice">
+    <p class="etiqueta m-0 mb-2">Índice</p>
+    <ul class="m-0 grid list-none gap-1 p-0 md:grid-cols-3">
+      {indice.map(([href, texto]) => (
+        <li><a href={href} class="text-sm">{texto}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <article class="legal mt-6 grid gap-8">
+    <section id="responsable">
+      <h2>1. Responsable</h2>
+      <p>El responsable del tratamiento de datos (nombre o entidad, domicilio y email de privacidad) está <strong>a definir antes de operar con dinero real</strong>. Esta instancia es una demostración de hackathon en testnet a cargo del equipo de Pared Viva; el canal de contacto es el repositorio del proyecto (ver Contacto).</p>
+    </section>
+
+    <section id="datos">
+      <h2>2. Datos que tratamos</h2>
+      <ul>
+        <li>Dirección pública de tu billetera y los comprobantes públicos asociados.</li>
+        <li>Ladrillo elegido, monto, fecha, estado de campaña y eventos públicos de la blockchain.</li>
+        <li>El identificador (CID) del recuerdo y el contenido del recuerdo que decidas subir (texto, foto).</li>
+        <li>Datos técnicos de uso: navegador, registros de errores, dirección IP aproximada y cookies necesarias para el funcionamiento.</li>
+        <li>Datos de contacto si escribís a soporte o reportás contenido.</li>
+      </ul>
+    </section>
+
+    <section id="no-pedimos">
+      <h2>3. Lo que no pedimos ni queremos recibir</h2>
+      <p>Documentos de identidad, domicilios, teléfonos, datos de salud, opiniones políticas o religiosas, datos de menores, ni fotos de terceros sin autorización. <strong>No subas esa información.</strong></p>
+    </section>
+
+    <section id="finalidades">
+      <h2>4. Finalidades</h2>
+      <p>Operar la campaña; mostrar el mural y los aportes; permitir reembolsos y aprobaciones; mantener el archivo de memoria; prevenir fraude y abuso; moderar contenido; cumplir obligaciones legales; responder consultas.</p>
+      <p>Al subir un recuerdo otorgás consentimiento expreso para publicarlo y asociarlo al ladrillo y a tu dirección pública. El tratamiento de datos técnicos se basa en la operación y seguridad del servicio.</p>
+    </section>
+
+    <section id="blockchain">
+      <h2>5. Blockchain e IPFS: leé esto antes de publicar</h2>
+      <ul>
+        <li>Los comprobantes en blockchain son públicos y prácticamente irreversibles.</li>
+        <li>El identificador del recuerdo registrado en la red no se puede eliminar del historial.</li>
+        <li>El contenido subido a IPFS puede replicarse en nodos ajenos al proyecto.</li>
+        <li>Aunque quitemos el contenido de esta interfaz y dejemos de conservarlo, no podemos garantizar el borrado de copias externas.</li>
+        <li>No uses tu nombre real ni datos de terceros si no querés que queden públicos para siempre.</li>
+      </ul>
+    </section>
+
+    <section id="derechos">
+      <h2>6. Tus derechos</h2>
+      <p>Podés solicitar acceso, rectificación, actualización o supresión escribiendo al canal de contacto. Vamos a atender la solicitud dentro de los alcances técnicos posibles: podemos corregir registros internos, ocultar contenido en la interfaz, bloquear accesos y dejar de conservar archivos; <strong>no podemos alterar el historial blockchain ni asegurar la eliminación total de IPFS</strong>.</p>
+    </section>
+
+    <section id="menores">
+      <h2>7. Menores de edad</h2>
+      <p>No está permitido subir fotos, voces ni datos identificables de menores de edad. Si detectamos ese contenido, lo ocultamos de la interfaz y evaluamos medidas adicionales.</p>
+    </section>
+
+    <section id="terceros">
+      <h2>8. Terceros, seguridad y conservación</h2>
+      <p>Usamos proveedores de infraestructura, almacenamiento IPFS, nodos de red (RPC) y alojamiento web; los datos pueden almacenarse fuera de Argentina. Los proveedores concretos y los plazos de conservación de registros internos están a definir antes de operar con dinero real. La información pública en blockchain permanece según la naturaleza de la red.</p>
+    </section>
+
+    <section id="contacto">
+      <h2>9. Contacto y autoridad</h2>
+      <p>Consultas y reclamos: repositorio <a href="https://github.com/GabrielUlunqui/PARED-VIVA" target="_blank" rel="noopener">github.com/GabrielUlunqui/PARED-VIVA</a> (sección "issues"). El email de privacidad está a definir antes de operar con dinero real. La autoridad de control en Argentina es la Agencia de Acceso a la Información Pública (AAIP).</p>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .legal h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin: 0 0 0.5rem;
+  }
+  .legal p,
+  .legal li {
+    margin: 0.4rem 0 0;
+    color: rgb(243 237 228 / 0.85);
+    line-height: 1.65;
+  }
+  .legal ul {
+    padding-left: 1.2rem;
+  }
+  .legal section {
+    scroll-margin-top: 7rem;
+  }
+</style>

@@ -65,6 +65,22 @@
   const celdas = new Map<number, HTMLButtonElement>();
   const ocupados = new Map<number, Ladrillo>();
   const alias = new Map<number, Promise<string>>();
+  // Ladrillos con el recuerdo oculto por moderación: no se lee su contenido de IPFS.
+  const ocultos = new Set<number>();
+
+  // Se consulta una sola vez al cargar; si falla, el mural se comporta como siempre.
+  async function cargarOcultos(): Promise<void> {
+    try {
+      const res = await fetch('/api/ocultos');
+      if (!res.ok) return;
+      const datosOcultos = (await res.json()) as { ocultos?: { ladrillo: number }[] };
+      for (const o of datosOcultos.ocultos ?? []) ocultos.add(o.ladrillo);
+    } catch {
+      // fallback silencioso: sin lista de ocultos, todo se muestra
+    }
+  }
+
+  const esOculto = (id: number) => ocultos.has(id);
 
   const fecha = (s: number) => formatearFecha(s, 'corta');
   const terminadaConExito = (estado: EstadoCampania) => estado === 'Financiada' || estado === 'Completada';
@@ -80,7 +96,13 @@
   const SALTO_FILAS = 5;
 
   function aliasDe(l: Ladrillo) {
-    if (!alias.has(l.id)) alias.set(l.id, leerRecuerdo(l.recuerdoCid).then((r) => r.alias ?? 'Anónimo', () => 'Anónimo'));
+    if (!alias.has(l.id)) {
+      // Con el recuerdo oculto no se baja nada de IPFS: queda como adoptado sin alias.
+      const lectura = esOculto(l.id)
+        ? Promise.resolve('')
+        : leerRecuerdo(l.recuerdoCid).then((r) => r.alias ?? 'Anónimo', () => 'Anónimo');
+      alias.set(l.id, lectura);
+    }
     return alias.get(l.id)!;
   }
 
@@ -97,6 +119,10 @@
     if (l) {
       celda.setAttribute('aria-label', `Ladrillo #${id}, adoptado. Ver su recuerdo`);
       celda.removeAttribute('aria-disabled');
+      if (esOculto(id)) {
+        celda.setAttribute('aria-label', `Ladrillo #${id}, adoptado el ${fecha(l.fecha)}. Ver su recuerdo`);
+        return;
+      }
       void aliasDe(l).then((nombre) => {
         if (ocupados.get(id) !== l) return;
         celda.setAttribute('aria-label', `Ladrillo #${id}, adoptado por ${nombre} el ${fecha(l.fecha)}. Ver su recuerdo`);
@@ -160,9 +186,13 @@
     tooltip.hidden = false;
     celda.setAttribute('aria-describedby', 'mural-tooltip');
     if (l) {
+      const span = tooltip.querySelector('span') as HTMLSpanElement;
+      if (esOculto(id)) {
+        span.textContent = `Adoptado el ${fecha(l.fecha)}`;
+        return;
+      }
       const nombre = await aliasDe(l);
       if (tooltip.dataset.id !== String(id)) return;
-      const span = tooltip.querySelector('span') as HTMLSpanElement;
       span.textContent = `${nombre} · ${fecha(l.fecha)}`;
     }
   }
@@ -252,7 +282,7 @@
   });
 
   async function iniciar() {
-    const [campania, ladrillos] = await Promise.all([datos.obtenerCampania(), datos.obtenerLadrillos()]);
+    const [campania, ladrillos] = await Promise.all([datos.obtenerCampania(), datos.obtenerLadrillos(), cargarOcultos()]);
     columnas = campania.columnas;
     filas = campania.filas;
     total = filas * columnas;

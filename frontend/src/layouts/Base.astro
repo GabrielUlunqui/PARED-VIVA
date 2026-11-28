@@ -83,7 +83,7 @@ const enlaces = [
         <p class="m-0">Memoria del barrio, ladrillo por ladrillo · Construido en Stellar</p>
         <nav class="m-0 mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1" aria-label="Enlaces del pie">
           {
-            [...enlaces, { href: '/guardianes', texto: 'Guardianes' }, ...(adminActivo ? [{ href: '/admin', texto: 'Admin' }] : [])].map((e) => (
+            [...enlaces, { href: '/guardianes', texto: 'Guardianes' }, { href: '/cartel', texto: 'Cartel con QR' }, ...(adminActivo ? [{ href: '/admin', texto: 'Admin' }] : [])].map((e) => (
               <a href={e.href} class="inline-flex min-h-[44px] items-center text-white/50 no-underline transition-colors hover:text-ambar md:min-h-0">
                 {e.texto}
               </a>

@@ -26,17 +26,17 @@ Una colecta en USDC para restaurar un mural de un barrio de Mendoza, donde cada 
 | Tiempo | Bloque | Quién habla | Qué se muestra |
 |---|---|---|---|
 | 0:00 a 0:30 | El problema | C | Slide del mural deteriorado y la home con los ladrillos armando las obras |
-| 0:30 a 1:30 | Donar en vivo | C | Alguien de afuera del equipo elige un ladrillo en la laptop de presentación, deja un recuerdo y firma con Freighter. El ladrillo se pinta en la pantalla grande. En paralelo, el público escanea el QR del cartel (`/cartel`) y ve el mural y el ladrillo en su celular, sin instalar nada |
-| 1:30 a 2:15 | Confianza | B | Campaña casi en la meta. En `/firmantes`, el firmante 1 aprueba y no pasa nada; el firmante 2 aprueba y el restaurador cobra el hito. Se abre la transacción en el explorador |
+| 0:30 a 1:30 | Donar en vivo | C | Alguien de afuera del equipo elige un ladrillo en la laptop de presentación, deja un recuerdo y dona **20 USDC de prueba** con la billetera de prueba del navegador (recibe 100 USDC del grifo, sin instalar nada). La campaña estaba en 80/100: esa donación **completa la meta en vivo** y el ladrillo se pinta en la pantalla grande. En paralelo, el público escanea el QR del cartel y ve el mural y el ladrillo en su celular, en modo lectura |
+| 1:30 a 2:15 | Confianza | B | La meta recién se completó con la donación en vivo: recién ahora se pueden aprobar hitos. En `/firmantes`, con el panel “Firmar como firmante de demo”, el firmante 1 aprueba y no pasa nada; el firmante 2 aprueba y el restaurador cobra el hito 0 de **40 USDC**. Se abre el comprobante público en el explorador. Plan B: si la meta ya se completó antes, se aprueba directo y se cuenta igual la regla 2 de 3 |
 | 2:15 a 2:45 | Memoria | C | `/ladrillo/[id]` del ladrillo recién donado: recuerdo, CID en IPFS y contrato. "Nadie puede alterarlo" |
 | 2:45 a 3:30 | El diferencial | A | Slide: venta de láminas con reparto automático y votación de guardianes. El contrato `fondo-barrio` ya está en testnet; la pantalla web es el próximo paso |
 | 3:30 a 4:30 | Cierre y preguntas | Todos | "Ellos financian un mural. Nosotros, un barrio." |
 
-Tener listo antes de empezar: cuentas de testnet fondeadas, campaña desplegada casi en la meta, cartel con QR impreso y el video de respaldo abierto en otra pestaña.
+Tener listo antes de empezar: cuentas de testnet fondeadas, campaña oficial sembrada en 80/100 USDC (nadie dona antes de tiempo), la donación en vivo de 20 USDC asignada a una persona externa, el panel “Firmar como firmante de demo” funcionando en `/firmantes` (o las identidades de firmantes listas por CLI), cartel con QR impreso y el video de respaldo abierto en otra pestaña. Detalle completo en [runbook de la demo](runbook-demo.md).
 
 ## Cartel con QR
 
-La página `/cartel` arma un cartel A4 con el QR a la home del sitio. Para apuntar a otra dirección: `/cartel?url=https://tu-dominio`. Se imprime con el botón "Imprimir" o se guarda como PDF desde el navegador. Cuando el sitio esté desplegado, guardar el PDF como `docs/cartel.pdf`.
+El cartel está en el menú principal de la web (entrada **“Cartel”**, página `/cartel`) y arma un A4 con el QR a la home del sitio. Para apuntar a otra dirección: `/cartel?url=https://tu-dominio`. Se imprime con el botón "Imprimir" o se guarda como PDF desde el navegador. Cuando el sitio esté desplegado, guardar el PDF como `docs/cartel.pdf`.
 
 ## Pendiente
 

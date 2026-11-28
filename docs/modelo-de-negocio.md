@@ -22,7 +22,7 @@
 Pared Viva no es “otro GoFundMe con blockchain”. Es una infraestructura de campañas de restauración/memoria con cuatro garantías concretas ya reflejadas en el MVP:
 
 1. **Escrow público en Soroban:** los aportes en USDC quedan en el contrato, no en una cuenta opaca.
-2. **Liberación por hitos:** la campaña demo tiene meta 1.000 USDC y hitos 40/30/30 que se liberan cuando firman 2 de 3 firmantes.
+2. **Liberación por hitos:** la campaña demo tiene meta 100 USDC y hitos 40/30/30 que se liberan cuando firman 2 de 3 firmantes.
 3. **Reembolso si fracasa:** si vence la fecha sin llegar a la meta, cada donante puede recuperar su aporte.
 4. **Memoria y continuidad:** cada donación de al menos 1 USDC adopta un ladrillo y guarda el CID de un recuerdo en IPFS; el excedente va al fondo de mantenimiento; las láminas reparten entre artista/fondo; los guardianes intransferibles votan la próxima pared.
 
@@ -380,7 +380,7 @@ SCF Build ofrece hasta USD 150.000 en XLM, milestone-based, típicamente 3–6 m
 | Prioridad | Acción | Responsable | Esfuerzo |
 |---|---|---|---|
 | Alta | En el pitch, presentar el modelo principal como **campañas llave en mano B2G/B2B**, con donaciones vecinales a 0 % obligatorio; no prometer que la comisión minorista sostiene el proyecto. | Todo el equipo | S |
-| Alta | Mantener la demo en testnet y no implementar fees ni rampas reales; mostrar meta 1.000 USDC, hitos 40/30/30, reembolso, excedente y guardianes. | A + B | S |
+| Alta | Mantener la demo en testnet y no implementar fees ni rampas reales; mostrar meta 100 USDC, hitos 40/30/30, reembolso, excedente y guardianes. | A + B | S |
 | Alta | Conseguir una reunión/carta de interés con Dirección de Cultura/MMAMM usando el relevamiento de murales como anzuelo. | C + todo el equipo | M |
 | Alta | Definir y ejecutar un sprint de 30 días para pedir Instaward vía Capítulo Argentina; incluir pilot, 10 usuarios externos, reporte de impacto y prueba de rampa. | Todo el equipo | M |
 | Alta | Hacer una prueba real pequeña de on/off ramp en Mendoza con Vesseo/MoneyGram y otra con Lemon o Ripio; registrar costo total, tiempo, KYC, memo y errores. | B | M |

@@ -30,7 +30,7 @@ Documento de trabajo para cargar el proyecto en Apex. Los corchetes `[COMPLETAR]
 >
 > Validación externa: `[COMPLETAR con la evidencia real de la plantilla de abajo: quién probó, qué hizo, qué entendió, qué falló, qué cambió el equipo y link de transacción/captura/video si existe]`.
 >
-> Estado actual y límites: prototipo en Testnet, sin dinero real ni inversión. La campaña de demostración quedó sembrada en 999/1.000 USDC para poder alcanzar la meta en vivo y mostrar la aprobación 2 de 3; verificar el estado antes de enviar porque puede cambiar. La votación/compra de láminas existe como contrato `fondo-barrio` desplegado, pero la interfaz web de guardianes sigue en desarrollo. Antes de mainnet se requiere auditoría, revisión legal/contable, permisos de autor/propietario/municipio y una operación de rampas en pesos.
+> Estado actual y límites: prototipo en Testnet, sin dinero real ni inversión. La campaña de demostración (meta 100 USDC, hitos 40/30/30 USDC, aporte mínimo 1 USDC, 600 ladrillos, fecha límite 19/12/2026) quedó sembrada en 80/100 USDC con 25 donaciones reales cuyos recuerdos están en IPFS, para que una donación en vivo de 20 USDC alcance la meta y se pueda mostrar la aprobación 2 de 3; verificar el estado antes de enviar porque puede cambiar. La votación/compra de láminas existe como contrato `fondo-barrio` desplegado, pero la interfaz web de guardianes sigue en desarrollo. Antes de mainnet se requiere auditoría, revisión legal/contable, permisos de autor/propietario/municipio y una operación de rampas en pesos.
 
 ## Uso de Stellar — respuesta corta
 
@@ -39,9 +39,9 @@ Documento de trabajo para cargar el proyecto en Apex. Los corchetes `[COMPLETAR]
 ## Links verificables
 
 - Repositorio: https://github.com/GabrielUlunqui/PARED-VIVA
-- Contrato `pared-viva`: https://stellar.expert/explorer/testnet/contract/CD3ZVQAQKTT3F3OW6DL6LQA4CDD4IEWGHRG4ZZDZJZTXQRJ5DIZXC6RE
+- Contrato `pared-viva`: https://stellar.expert/explorer/testnet/contract/CBVIWDFOSP6ZSF3HDE3ZHAPQX4LF2MX2CHFX46CWZD4QNF34RFRYQABM
 - USDC de prueba (SAC): https://stellar.expert/explorer/testnet/contract/CAKOGDRIVNTTJMVT5YEI5R5EY5FOBGPJSO4QOEFNHIZZBHYH7XQNSKDP
-- Contrato `fondo-barrio`: https://stellar.expert/explorer/testnet/contract/CB36KQWDL6BD6TJVVOMRVKSHVM5QK7VTOLLU6ZG3EH3ZK43LID42NNIA
+- Contrato `fondo-barrio`: https://stellar.expert/explorer/testnet/contract/CCCM7MQYYSSP56KKMCIUOU42NQGT54HRSCJU4SQKAR7ESHA3VDGRAFKR
 - Transacción de validación externa: `[COMPLETAR]`
 - Video de respaldo: `[COMPLETAR]`
 - URL pública de la app: `[COMPLETAR]`
@@ -79,5 +79,5 @@ Completar una tabla por persona externa. No inventar datos ni usar a un integran
 - [ ] README y repo público revisados como los vería un jurado.
 - [ ] Links de contratos abiertos y correctos.
 - [ ] No se afirma que la interfaz de guardianes está terminada.
-- [ ] No se afirma que los recuerdos actuales de ejemplo son archivos IPFS reales si usan CIDs `mock-*`.
-- [ ] Estado de campaña verificado la mañana de la demo; estaba sembrada en 999/1.000 USDC para la presentación.
+- [ ] Verificar que los 25 recuerdos sembrados cargan desde IPFS en `/ladrillo/<id>` (son reales, sembrados desde `soroban/scripts/siembra/`; no son CIDs `mock-*`).
+- [ ] Estado de campaña verificado la mañana de la demo; estaba sembrada en 80/100 USDC para que una donación en vivo de 20 USDC complete la meta durante la presentación.

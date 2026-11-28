@@ -2,7 +2,7 @@
 
 Este runbook es para la mañana de la presentación. La campaña oficial está en **Stellar Testnet**; no uses fondos reales ni hagas transacciones de prueba sobre la campaña oficial salvo que sean parte del plan.
 
-> **Estado preparado por el equipo:** la campaña quedó sembrada en **999/1.000 USDC** con 25 ladrillos ocupados. Cualquier donación en vivo de **1 USDC o más** alcanza la meta y la deja `Financiada` para mostrar la aprobación 2 de 3 del hito 0 (400 USDC al restaurador). Verificarlo igual la mañana de la demo porque el estado puede cambiar.
+> **Estado preparado por el equipo:** la campaña oficial (meta **100 USDC**, hitos 40/30/30 USDC, aporte mínimo 1 USDC, 600 ladrillos, fecha límite 19/12/2026) quedó sembrada en **80/100 USDC** con 25 donaciones reales cuyos recuerdos están en IPFS. Una donación en vivo de **20 USDC** alcanza la meta y la deja `Financiada` para mostrar la aprobación 2 de 3 del hito 0 (**40 USDC** al restaurador). Los hitos no se pueden aprobar antes de llegar a la meta. Verificarlo igual la mañana de la demo porque el estado puede cambiar.
 
 ## Campaña de ensayo
 
@@ -42,18 +42,20 @@ stellar contract invoke --id pared-viva --network testnet --send no --source-acc
 Confirmar:
 
 - `estado: Activa` antes de empezar;
-- meta 1.000 USDC (`10000000000` unidades);
-- recaudado muy cerca de la meta;
+- meta 100 USDC (`1000000000` unidades);
+- recaudado en 80 USDC (o muy cerca de la meta si ya hubo donaciones);
 - `hito_actual: 0`;
 - grilla 20 × 30 y aporte mínimo 1 USDC.
 
 También se puede abrir el contrato en Stellar Expert:
 
-- [`pared-viva`](https://stellar.expert/explorer/testnet/contract/CD3ZVQAQKTT3F3OW6DL6LQA4CDD4IEWGHRG4ZZDZJZTXQRJ5DIZXC6RE)
+- [`pared-viva`](https://stellar.expert/explorer/testnet/contract/CBVIWDFOSP6ZSF3HDE3ZHAPQX4LF2MX2CHFX46CWZD4QNF34RFRYQABM)
 
 ### 3. Confirmar el monto de la donación en vivo
 
-Con la siembra actual, cualquier monto desde el mínimo de 1 USDC completa la meta. Aun así, decidir antes de subir quién dona y qué monto exacto va a ingresar. No improvisar otro número en el escenario.
+Con la siembra en 80/100 USDC, la donación en vivo es de **20 USDC exactos**: completa la meta en pantalla. La billetera de prueba recibe 100 USDC del grifo, así que alcanza y sobra. Decidir antes de subir quién dona y no improvisar otro número en el escenario.
+
+**Plan B:** si alguien (el público, un ensayo accidental) ya completó la meta antes, no pasa nada grave: la campaña ya está `Financiada` y se aprueba el hito directamente. El momento “se alcanza la meta en vivo” se reemplaza por “miren, ya llegamos gracias a estas donaciones; ahora vean cómo se libera la plata por hitos”.
 
 ### 4. Verificar la laptop y las wallets
 
@@ -65,7 +67,7 @@ Con la siembra actual, cualquier monto desde el mínimo de 1 USDC completa la me
   PINATA_JWT=<jwt real de Pinata>
   ```
 - Probar que `/api/subir` no responde 503 por falta de `PINATA_JWT`.
-- Firmantes disponibles. Si no están en Freighter, se puede aprobar por CLI con las identidades locales:
+- Firmantes disponibles. El camino fácil es el panel **“Firmar como firmante de demo”** dentro de `/firmantes`: con `FIRMA_DEMO` configurada en el servidor, las claves de los tres firmantes de demo quedan en el backend y se aprueba con un clic (solo testnet). Verificar antes de presentar que el panel aparece. Si no está disponible, se puede aprobar por CLI con las identidades locales:
 
 ```sh
 stellar contract invoke --id pared-viva --network testnet --source-account firmante1 \
@@ -75,7 +77,7 @@ stellar contract invoke --id pared-viva --network testnet --source-account firma
   -- aprobar_hito --firmante firmante2 --hito 0
 ```
 
-La primera aprobación no paga; la segunda libera el hito 0 al restaurador.
+La primera aprobación no pasa nada visible; la segunda libera el hito 0 (**40 USDC**) al restaurador.
 
 ### 5. Levantar la app y preparar el QR
 
@@ -141,30 +143,18 @@ stellar contract asset deploy \
 ./scripts/fondear.sh fondo 1
 ./scripts/fondear.sh vecino 100
 
-# 4) Compilar, desplegar ambos contratos, regenerar bindings y actualizar config.ts.
-./scripts/desplegar.sh --ambos
+# 4) Compilar y desplegar ambos contratos con la configuración de la demo
+#    (meta 100 USDC; desplegar.sh usa META_USDC=1000 por defecto, por eso va explícito),
+#    regenerar bindings y actualizar config.ts.
+META_USDC=100 ./scripts/desplegar.sh --ambos
 
-# 5) Sembrar 900 USDC con 18 recuerdos de ejemplo.
-./scripts/sembrar-demo.sh
+# 5) Sembrar 80 USDC con los 25 recuerdos reales de IPFS.
+#    Usa scripts/siembra/siembra.tsv (ladrillo, monto, CID): suma exactamente 80 USDC.
+#    Los CIDs ya están en IPFS; si falta siembra.tsv, regenerarlo antes con
+#    `node scripts/siembra/subir-recuerdos.mjs` (necesita PINATA_JWT).
+./scripts/sembrar-campania.sh
 
-# 6) Sumar 99 USDC para dejar 999/1.000 en un redeploy fresco:
-#    3 × 1 USDC en los ladrillos 597-599 y 4 × 24 USDC en 113, 232, 351 y 470.
-#    Esos ladrillos no están en la lista dispersa del script.
-VECINO=$(stellar keys address vecino)
-for ladrillo in 597 598 599; do
-  stellar contract invoke --id pared-viva --source-account vecino --network testnet \
-    -- donar --donante "$VECINO" --ladrillo_id "$ladrillo" \
-    --recuerdo_cid "mock-prueba-$ladrillo" --monto 10000000
-done
-N=19
-for ladrillo in 113 232 351 470; do
-  stellar contract invoke --id pared-viva --source-account vecino --network testnet \
-    -- donar --donante "$VECINO" --ladrillo_id "$ladrillo" \
-    --recuerdo_cid "mock-demo-$N" --monto 240000000
-  N=$((N + 1))
-done
-
-# 7) Verificar sin transaccionar.
+# 6) Verificar sin transaccionar.
 stellar contract invoke --id pared-viva --network testnet --send no --source-account admin -- estado
 stellar contract invoke --id pared-viva --network testnet --send no --source-account admin -- ladrillos
 ```
@@ -181,12 +171,12 @@ Después:
 ## Checklist de 10 minutos antes de presentar
 
 - [ ] `git status` revisado y no se toca más código.
-- [ ] `estado()` leído en solo lectura: campaña `Activa`, cerca de la meta, `hito_actual=0`.
+- [ ] `estado()` leído en solo lectura: campaña `Activa`, recaudado 80/100 USDC (o el estado acordado si cambió), `hito_actual=0`.
 - [ ] Server levantado en la laptop y home cargando datos reales (`PUBLIC_USAR_MOCK=false`).
 - [ ] `PINATA_JWT` configurado; la subida de recuerdos no está en error 503.
 - [ ] Freighter/Varial en Testnet; donante con XLM, trustline y USDC suficiente.
-- [ ] Monto de la donación en vivo decidido; nadie hace donaciones de prueba en la campaña oficial.
-- [ ] Firmante 1 y firmante 2 listos en `/firmantes` o por CLI con los comandos de arriba.
+- [ ] Donación en vivo de 20 USDC decidida y asignada; nadie hace donaciones de prueba en la campaña oficial. Si la meta ya se completó, activar el plan B (aprobar el hito directamente).
+- [ ] Panel “Firmar como firmante de demo” (`FIRMA_DEMO`) visible en `/firmantes`, o firmante 1 y 2 listos por CLI con los comandos de arriba.
 - [ ] QR probado desde un teléfono real; copy explicado como modo lectura.
 - [ ] Video de respaldo abierto/descargado y una captura del explorador disponible.
 - [ ] Plan C listo: si falla testnet o Pinata, cambiar `.env` a `PUBLIC_USAR_MOCK=true`, reiniciar el server y presentar el mock como simulación de UX, sin afirmar que es blockchain real.

@@ -8,10 +8,10 @@ Entre [ENTIDAD/PROYECTO] ("la Comitente") y [NOMBRE DEL RESTAURADOR], DNI/CUIT [
 
 1. **Objeto.** El Restaurador ejecutará la restauración del mural [DESCRIPCIÓN/UBICACIÓN] conforme al informe técnico del Anexo I, materiales, cronograma y autorizaciones indicadas.
 2. **Permisos.** Antes de iniciar, la Comitente entregará copia de las autorizaciones del autor y propietario. El Restaurador colaborará con comunicaciones municipales y patrimoniales. Si falta un permiso necesario, no deberá iniciar la intervención.
-3. **Precio y hitos.** El precio total es 1.000 USDC o su equivalente convenido, distribuido así:
-   - Hito 0 — preparación/inicio: 400 USDC.
-   - Hito 1 — avance intermedio: 300 USDC.
-   - Hito 2 — finalización y entrega: 300 USDC.
+3. **Precio y hitos.** El precio total es 100 USDC o su equivalente convenido, distribuido así:
+   - Hito 0 — preparación/inicio: 40 USDC.
+   - Hito 1 — avance intermedio: 30 USDC.
+   - Hito 2 — finalización y entrega: 30 USDC.
    Cada hito se libera solo cuando dos de tres firmantes lo aprueben en el contrato inteligente de campaña. En testnet no existe obligación de pago real.
 4. **Evidencia.** Para cada hito el Restaurador entregará fotos, informe, lista de materiales y, si corresponde, inspección presencial. El hito 2 exige informe final y recomendaciones de mantenimiento.
 5. **Plazo.** Fecha de inicio estimada [FECHA]; finalización [FECHA]. Las demoras por clima, permisos o fuerza mayor se documentarán y notificarán.

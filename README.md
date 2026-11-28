@@ -14,11 +14,11 @@ Pared Viva está desplegado en **Stellar Testnet**. No uses fondos reales.
 
 ### Contratos
 
-- [`pared-viva`](https://stellar.expert/explorer/testnet/contract/CD3ZVQAQKTT3F3OW6DL6LQA4CDD4IEWGHRG4ZZDZJZTXQRJ5DIZXC6RE): `CD3ZVQAQKTT3F3OW6DL6LQA4CDD4IEWGHRG4ZZDZJZTXQRJ5DIZXC6RE`
+- [`pared-viva`](https://stellar.expert/explorer/testnet/contract/CBVIWDFOSP6ZSF3HDE3ZHAPQX4LF2MX2CHFX46CWZD4QNF34RFRYQABM): `CBVIWDFOSP6ZSF3HDE3ZHAPQX4LF2MX2CHFX46CWZD4QNF34RFRYQABM`
 - [USDC de prueba (SAC)](https://stellar.expert/explorer/testnet/contract/CAKOGDRIVNTTJMVT5YEI5R5EY5FOBGPJSO4QOEFNHIZZBHYH7XQNSKDP): `CAKOGDRIVNTTJMVT5YEI5R5EY5FOBGPJSO4QOEFNHIZZBHYH7XQNSKDP`
-- [`fondo-barrio`](https://stellar.expert/explorer/testnet/contract/CB36KQWDL6BD6TJVVOMRVKSHVM5QK7VTOLLU6ZG3EH3ZK43LID42NNIA): `CB36KQWDL6BD6TJVVOMRVKSHVM5QK7VTOLLU6ZG3EH3ZK43LID42NNIA`
+- [`fondo-barrio`](https://stellar.expert/explorer/testnet/contract/CCCM7MQYYSSP56KKMCIUOU42NQGT54HRSCJU4SQKAR7ESHA3VDGRAFKR): `CCCM7MQYYSSP56KKMCIUOU42NQGT54HRSCJU4SQKAR7ESHA3VDGRAFKR`
 
-La campaña de demostración está sembrada **cerca de la meta** para poder mostrar la liberación por hitos. El estado exacto cambia con cada donación y se lee directamente del contrato.
+La campaña de demostración tiene **meta 100 USDC** (hitos 40/30/30 USDC, aporte mínimo 1 USDC, 600 ladrillos, fecha límite 19/12/2026) y quedó sembrada en **80/100 USDC** con 25 recuerdos reales en IPFS, para que una donación en vivo de 20 USDC complete la meta y se pueda mostrar la liberación por hitos. El estado exacto cambia con cada donación y se lee directamente del contrato.
 
 ### Correr el frontend contra testnet
 
@@ -521,7 +521,7 @@ stellar contract bindings typescript --network testnet --contract-id pared-viva 
   --output-dir ../frontend/src/contracts/pared-viva
 ```
 
-> Montos: USDC en Stellar usa **7 decimales** → `1 USDC = 10_000_000`. En el ejemplo: meta 1.000 USDC, aporte mínimo por ladrillo 1 USDC (cada donante elige cuánto aportar).
+> Montos: USDC en Stellar usa **7 decimales** → `1 USDC = 10_000_000`. En la campaña oficial de demo: meta 100 USDC, aporte mínimo por ladrillo 1 USDC (cada donante elige cuánto aportar).
 > `stellar contract invoke --id pared-viva --network testnet -- -h` muestra la CLI generada con todas las funciones.
 
 ## 12. Forma de trabajo

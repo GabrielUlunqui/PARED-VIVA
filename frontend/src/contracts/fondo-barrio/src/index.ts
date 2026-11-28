@@ -34,7 +34,7 @@ if (typeof window !== "undefined") {
 export const networks = {
   testnet: {
     networkPassphrase: "Test SDF Network ; September 2015",
-    contractId: "CB36KQWDL6BD6TJVVOMRVKSHVM5QK7VTOLLU6ZG3EH3ZK43LID42NNIA",
+    contractId: "CCCM7MQYYSSP56KKMCIUOU42NQGT54HRSCJU4SQKAR7ESHA3VDGRAFKR",
   }
 } as const
 
@@ -45,7 +45,9 @@ export const Errors = {
   4: {message:"PropuestaInvalida"},
   5: {message:"YaVoto"},
   6: {message:"SinPropuestas"},
-  7: {message:"FondoInsuficiente"}
+  7: {message:"FondoInsuficiente"},
+  8: {message:"RondaAbierta"},
+  9: {message:"SinQuorum"}
 }
 
 
@@ -104,6 +106,11 @@ export interface Client {
    */
   vender_lamina: ({comprador, monto}: {comprador: string, monto: i128}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
+  /**
+   * Construct and simulate a propuestas_pagina transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  propuestas_pagina: ({ronda, desde, limite}: {ronda: u32, desde: u32, limite: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Array<Propuesta>>>
+
 }
 export class Client extends ContractClient {
   static async deploy<T = Client>(
@@ -124,7 +131,7 @@ export class Client extends ContractClient {
   }
   constructor(public readonly options: ContractClientOptions) {
     super(
-      new ContractSpec([ "AAAABAAAAAAAAAAAAAAABUVycm9yAAAAAAAABwAAAAAAAAALQnBzSW52YWxpZG8AAAAAAQAAAAAAAAANTW9udG9JbnZhbGlkbwAAAAAAAAIAAAAAAAAADE5vRXNHdWFyZGlhbgAAAAMAAAAAAAAAEVByb3B1ZXN0YUludmFsaWRhAAAAAAAABAAAAAAAAAAGWWFWb3RvAAAAAAAFAAAAAAAAAA1TaW5Qcm9wdWVzdGFzAAAAAAAABgAAAAAAAAARRm9uZG9JbnN1ZmljaWVudGUAAAAAAAAH",
+      new ContractSpec([ "AAAABAAAAAAAAAAAAAAABUVycm9yAAAAAAAACQAAAAAAAAALQnBzSW52YWxpZG8AAAAAAQAAAAAAAAANTW9udG9JbnZhbGlkbwAAAAAAAAIAAAAAAAAADE5vRXNHdWFyZGlhbgAAAAMAAAAAAAAAEVByb3B1ZXN0YUludmFsaWRhAAAAAAAABAAAAAAAAAAGWWFWb3RvAAAAAAAFAAAAAAAAAA1TaW5Qcm9wdWVzdGFzAAAAAAAABgAAAAAAAAARRm9uZG9JbnN1ZmljaWVudGUAAAAAAAAHAAAAAAAAAAxSb25kYUFiaWVydGEAAAAIAAAAAAAAAAlTaW5RdW9ydW0AAAAAAAAJ",
         "AAAAAQAAAAAAAAAAAAAACVByb3B1ZXN0YQAAAAAAAAYAAAAAAAAAD2Rlc2NyaXBjaW9uX2NpZAAAAAAQAAAAAAAAAAhndWFyZGlhbgAAABMAAAAAAAAAAmlkAAAAAAAEAAAAAAAAAAVtb250bwAAAAAAAAsAAAAAAAAABXJvbmRhAAAAAAAABAAAAAAAAAAFdm90b3MAAAAAAAAE",
         "AAAAAAAAAAAAAAAFdm90YXIAAAAAAAACAAAAAAAAAAhndWFyZGlhbgAAABMAAAAAAAAADHByb3B1ZXN0YV9pZAAAAAQAAAABAAAD6QAAAAIAAAAD",
         "AAAAAAAAAAAAAAAHYXBvcnRhcgAAAAACAAAAAAAAAAhjdWlkYWRvcgAAABMAAAAAAAAABW1vbnRvAAAAAAAACwAAAAEAAAPpAAAAAgAAAAM=",
@@ -135,7 +142,8 @@ export class Client extends ContractClient {
         "AAAAAAAAAAAAAAAMY2VycmFyX3JvbmRhAAAAAAAAAAEAAAPpAAAABAAAAAM=",
         "AAAAAAAAAAAAAAAMcm9uZGFfYWN0dWFsAAAAAAAAAAEAAAAE",
         "AAAAAAAAAAAAAAANX19jb25zdHJ1Y3RvcgAAAAAAAAUAAAAAAAAABWFkbWluAAAAAAAAEwAAAAAAAAAFdG9rZW4AAAAAAAATAAAAAAAAAAhjYW1wYW5pYQAAABMAAAAAAAAAB2FydGlzdGEAAAAAEwAAAAAAAAAJZm9uZG9fYnBzAAAAAAAABAAAAAA=",
-        "AAAAAAAAAAAAAAANdmVuZGVyX2xhbWluYQAAAAAAAAIAAAAAAAAACWNvbXByYWRvcgAAAAAAABMAAAAAAAAABW1vbnRvAAAAAAAACwAAAAEAAAPpAAAAAgAAAAM=" ]),
+        "AAAAAAAAAAAAAAANdmVuZGVyX2xhbWluYQAAAAAAAAIAAAAAAAAACWNvbXByYWRvcgAAAAAAABMAAAAAAAAABW1vbnRvAAAAAAAACwAAAAEAAAPpAAAAAgAAAAM=",
+        "AAAAAAAAAAAAAAARcHJvcHVlc3Rhc19wYWdpbmEAAAAAAAADAAAAAAAAAAVyb25kYQAAAAAAAAQAAAAAAAAABWRlc2RlAAAAAAAABAAAAAAAAAAGbGltaXRlAAAAAAAEAAAAAQAAA+oAAAfQAAAACVByb3B1ZXN0YQAAAA==" ]),
       options
     )
   }
@@ -148,6 +156,7 @@ export class Client extends ContractClient {
         saldo_fondo: this.txFromJSON<i128>,
         cerrar_ronda: this.txFromJSON<Result<u32>>,
         ronda_actual: this.txFromJSON<u32>,
-        vender_lamina: this.txFromJSON<Result<void>>
+        vender_lamina: this.txFromJSON<Result<void>>,
+        propuestas_pagina: this.txFromJSON<Array<Propuesta>>
   }
 }

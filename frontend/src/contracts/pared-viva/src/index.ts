@@ -34,7 +34,7 @@ if (typeof window !== "undefined") {
 export const networks = {
   testnet: {
     networkPassphrase: "Test SDF Network ; September 2015",
-    contractId: "CD3ZVQAQKTT3F3OW6DL6LQA4CDD4IEWGHRG4ZZDZJZTXQRJ5DIZXC6RE",
+    contractId: "CBVIWDFOSP6ZSF3HDE3ZHAPQX4LF2MX2CHFX46CWZD4QNF34RFRYQABM",
   }
 } as const
 
@@ -48,7 +48,9 @@ export const Errors = {
   7: {message:"MetaNoAlcanzada"},
   8: {message:"NoReembolsable"},
   9: {message:"SinAporte"},
-  20: {message:"MontoInsuficiente"}
+  20: {message:"MontoInsuficiente"},
+  21: {message:"RecuerdoInvalido"},
+  22: {message:"NoEsAprobador"}
 }
 
 
@@ -111,6 +113,11 @@ export interface Client {
   estado: (options?: MethodOptions) => Promise<AssembledTransaction<Resumen>>
 
   /**
+   * Construct and simulate a upgrade transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  upgrade: ({hash}: {hash: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<null>>
+
+  /**
    * Construct and simulate a ladrillo transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    */
   ladrillo: ({id}: {id: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Option<Ladrillo>>>
@@ -146,6 +153,21 @@ export interface Client {
   aprobar_hito: ({firmante, hito}: {firmante: string, hito: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
+   * Construct and simulate a rotar_firmante transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  rotar_firmante: ({aprobador1, aprobador2, saliente, nuevo}: {aprobador1: string, aprobador2: string, saliente: string, nuevo: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+
+  /**
+   * Construct and simulate a total_ocupados transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  total_ocupados: (options?: MethodOptions) => Promise<AssembledTransaction<u32>>
+
+  /**
+   * Construct and simulate a ladrillos_pagina transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  ladrillos_pagina: ({desde, limite}: {desde: u32, limite: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Array<Ladrillo>>>
+
+  /**
    * Construct and simulate a retirar_excedente transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    */
   retirar_excedente: (options?: MethodOptions) => Promise<AssembledTransaction<Result<i128>>>
@@ -173,6 +195,7 @@ export class Client extends ContractClient {
       new ContractSpec([ "AAAAAAAAAAAAAAAFZG9uYXIAAAAAAAAEAAAAAAAAAAdkb25hbnRlAAAAABMAAAAAAAAAC2xhZHJpbGxvX2lkAAAAAAQAAAAAAAAADHJlY3VlcmRvX2NpZAAAABAAAAAAAAAABW1vbnRvAAAAAAAACwAAAAEAAAPpAAAAAgAAAAM=",
         "AAAAAAAAAAAAAAAGYXBvcnRlAAAAAAABAAAAAAAAAAdkb25hbnRlAAAAABMAAAABAAAACw==",
         "AAAAAAAAAAAAAAAGZXN0YWRvAAAAAAAAAAAAAQAAB9AAAAAHUmVzdW1lbgA=",
+        "AAAAAAAAAAAAAAAHdXBncmFkZQAAAAABAAAAAAAAAARoYXNoAAAD7gAAACAAAAAA",
         "AAAAAAAAAAAAAAAIbGFkcmlsbG8AAAABAAAAAAAAAAJpZAAAAAAABAAAAAEAAAPoAAAH0AAAAAhMYWRyaWxsbw==",
         "AAAAAAAAAAAAAAAJZmlybWFudGVzAAAAAAAAAAAAAAEAAAPqAAAAEw==",
         "AAAAAAAAAAAAAAAJbGFkcmlsbG9zAAAAAAAAAAAAAAEAAAPqAAAH0AAAAAhMYWRyaWxsbw==",
@@ -181,8 +204,11 @@ export class Client extends ContractClient {
         "AAAAAAAAAAAAAAAMYXByb2JhY2lvbmVzAAAAAQAAAAAAAAAEaGl0bwAAAAQAAAABAAAD6gAAABM=",
         "AAAAAAAAAAAAAAAMYXByb2Jhcl9oaXRvAAAAAgAAAAAAAAAIZmlybWFudGUAAAATAAAAAAAAAARoaXRvAAAABAAAAAEAAAPpAAAAAgAAAAM=",
         "AAAAAAAAAAAAAAANX19jb25zdHJ1Y3RvcgAAAAAAAAEAAAAAAAAABmNvbmZpZwAAAAAH0AAAAAZDb25maWcAAAAAAAA=",
+        "AAAAAAAAAAAAAAAOcm90YXJfZmlybWFudGUAAAAAAAQAAAAAAAAACmFwcm9iYWRvcjEAAAAAABMAAAAAAAAACmFwcm9iYWRvcjIAAAAAABMAAAAAAAAACHNhbGllbnRlAAAAEwAAAAAAAAAFbnVldm8AAAAAAAATAAAAAQAAA+kAAAACAAAAAw==",
+        "AAAAAAAAAAAAAAAOdG90YWxfb2N1cGFkb3MAAAAAAAAAAAABAAAABA==",
+        "AAAAAAAAAAAAAAAQbGFkcmlsbG9zX3BhZ2luYQAAAAIAAAAAAAAABWRlc2RlAAAAAAAABAAAAAAAAAAGbGltaXRlAAAAAAAEAAAAAQAAA+oAAAfQAAAACExhZHJpbGxv",
         "AAAAAAAAAAAAAAARcmV0aXJhcl9leGNlZGVudGUAAAAAAAAAAAAAAQAAA+kAAAALAAAAAw==",
-        "AAAABAAAAAAAAAAAAAAABUVycm9yAAAAAAAACgAAAAAAAAAQQ2FtcGFuaWFOb0FjdGl2YQAAAAEAAAAAAAAAD0xhZHJpbGxvT2N1cGFkbwAAAAACAAAAAAAAABBMYWRyaWxsb0ludmFsaWRvAAAAAwAAAAAAAAAMTm9Fc0Zpcm1hbnRlAAAABAAAAAAAAAAKWWFBcHJvYmFkbwAAAAAABQAAAAAAAAAMSGl0b0ludmFsaWRvAAAABgAAAAAAAAAPTWV0YU5vQWxjYW56YWRhAAAAAAcAAAAAAAAADk5vUmVlbWJvbHNhYmxlAAAAAAAIAAAAAAAAAAlTaW5BcG9ydGUAAAAAAAAJAAAAAAAAABFNb250b0luc3VmaWNpZW50ZQAAAAAAABQ=",
+        "AAAABAAAAAAAAAAAAAAABUVycm9yAAAAAAAADAAAAAAAAAAQQ2FtcGFuaWFOb0FjdGl2YQAAAAEAAAAAAAAAD0xhZHJpbGxvT2N1cGFkbwAAAAACAAAAAAAAABBMYWRyaWxsb0ludmFsaWRvAAAAAwAAAAAAAAAMTm9Fc0Zpcm1hbnRlAAAABAAAAAAAAAAKWWFBcHJvYmFkbwAAAAAABQAAAAAAAAAMSGl0b0ludmFsaWRvAAAABgAAAAAAAAAPTWV0YU5vQWxjYW56YWRhAAAAAAcAAAAAAAAADk5vUmVlbWJvbHNhYmxlAAAAAAAIAAAAAAAAAAlTaW5BcG9ydGUAAAAAAAAJAAAAAAAAABFNb250b0luc3VmaWNpZW50ZQAAAAAAABQAAAAAAAAAEFJlY3VlcmRvSW52YWxpZG8AAAAVAAAAAAAAAA1Ob0VzQXByb2JhZG9yAAAAAAAAFg==",
         "AAAAAQAAAAAAAAAAAAAABkNvbmZpZwAAAAAACwAAAAAAAAAFYWRtaW4AAAAAAAATAAAAAAAAAA1hcG9ydGVfbWluaW1vAAAAAAAACwAAAAAAAAAIY29sdW1uYXMAAAAEAAAAAAAAAAxmZWNoYV9saW1pdGUAAAAGAAAAAAAAAAVmaWxhcwAAAAAAAAQAAAAAAAAACWZpcm1hbnRlcwAAAAAAA+oAAAATAAAAAAAAAAVmb25kbwAAAAAAABMAAAAAAAAABWhpdG9zAAAAAAAD6gAAAAsAAAAAAAAABG1ldGEAAAALAAAAAAAAAAtyZXN0YXVyYWRvcgAAAAATAAAAAAAAAAV0b2tlbgAAAAAAABM=",
         "AAAAAgAAAAAAAAAAAAAABkVzdGFkbwAAAAAABAAAAAAAAAAAAAAABkFjdGl2YQAAAAAAAAAAAAAAAAAKRmluYW5jaWFkYQAAAAAAAAAAAAAAAAAKQ29tcGxldGFkYQAAAAAAAAAAAAAAAAAHRmFsbGlkYQA=",
         "AAAAAQAAAAAAAAAAAAAAB1Jlc3VtZW4AAAAACQAAAAAAAAANYXBvcnRlX21pbmltbwAAAAAAAAsAAAAAAAAACGNvbHVtbmFzAAAABAAAAAAAAAAGZXN0YWRvAAAAAAfQAAAABkVzdGFkbwAAAAAAAAAAAAxmZWNoYV9saW1pdGUAAAAGAAAAAAAAAAVmaWxhcwAAAAAAAAQAAAAAAAAAC2hpdG9fYWN0dWFsAAAAAAQAAAAAAAAABWhpdG9zAAAAAAAD6gAAAAsAAAAAAAAABG1ldGEAAAALAAAAAAAAAAlyZWNhdWRhZG8AAAAAAAAL",
@@ -198,6 +224,7 @@ export class Client extends ContractClient {
     donar: this.txFromJSON<Result<void>>,
         aporte: this.txFromJSON<i128>,
         estado: this.txFromJSON<Resumen>,
+        upgrade: this.txFromJSON<null>,
         ladrillo: this.txFromJSON<Option<Ladrillo>>,
         firmantes: this.txFromJSON<Array<string>>,
         ladrillos: this.txFromJSON<Array<Ladrillo>>,
@@ -205,6 +232,9 @@ export class Client extends ContractClient {
         es_guardian: this.txFromJSON<boolean>,
         aprobaciones: this.txFromJSON<Array<string>>,
         aprobar_hito: this.txFromJSON<Result<void>>,
+        rotar_firmante: this.txFromJSON<Result<void>>,
+        total_ocupados: this.txFromJSON<u32>,
+        ladrillos_pagina: this.txFromJSON<Array<Ladrillo>>,
         retirar_excedente: this.txFromJSON<Result<i128>>
   }
 }

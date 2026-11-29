@@ -28,7 +28,7 @@ Documento de trabajo para cargar el proyecto en Apex. Los corchetes `[COMPLETAR]
 >
 > Uso de Stellar con sentido: USDC mediante Stellar Asset Contract para aportes estables; Soroban para escrow, hitos, reembolsos, guardianes y votación; eventos para actualización en vivo; bajas comisiones para microdonaciones. No usamos blockchain como adorno: las reglas críticas de confianza se ejecutan en el contrato.
 >
-> Validación externa: el 28/11/2026, Pao —una persona externa al equipo— probó el flujo completo en la web pública con una única indicación ("podés probarla apretando en Crear wallet de prueba"). Creó su billetera en el navegador, recibió USDC del grifo, eligió el ladrillo 344, escribió un recuerdo propio y donó 1 USDC en la campaña real de testnet, sin necesitar más ayuda. Su recuerdo fue además una propuesta de pared ("seria bueno que lo hagan con salta"), señal de que entendió la idea del proyecto. Evidencia: [transacción en Stellar Expert](https://stellar.expert/explorer/testnet/tx/a74a67ddc6626dc409479341920d32ac91d0caa2bf7344c32ab6f7836165c96b) y [ladrillo 344 en la web](https://pared-viva-production.up.railway.app/ladrillo/344).
+> Validación externa: el 28/11/2026, Pao —una persona externa al equipo— probó el flujo completo en la web pública con una única indicación ("podés probarla apretando en Crear wallet de prueba"). Creó su billetera en el navegador, recibió USDC del grifo, eligió el ladrillo 344, escribió un recuerdo propio y donó 1 USDC en la campaña real de testnet, sin necesitar más ayuda. Su recuerdo fue además una propuesta de pared ("seria bueno que lo hagan con salta"), señal de que entendió la idea del proyecto. Evidencia: [transacción en Stellar Expert](https://stellar.expert/explorer/testnet/tx/a74a67ddc6626dc409479341920d32ac91d0caa2bf7344c32ab6f7836165c96b) y [ladrillo 344 en la web](https://pared-viva-production.up.railway.app/ladrillo/344). Una segunda persona, Rosario G., adoptó el ladrillo 366 y donó 10 USDC con la comisión del 3 % ya activa en el contrato: notó la comisión y la consideró justa ("no me pareció mucho, es justo diría yo"), y dijo que donaría plata real para mantener murales y obras históricas. Su prueba mostró que la web todavía decía "Donar 10,00" mientras el contrato cobraba 10,30, y por eso el modal ahora muestra a la obra / comisión / total antes de firmar. Evidencia: [transacción](https://stellar.expert/explorer/testnet/tx/fbb343802e56ed6e34be680621ea18b3f4a267b710387689bf33230829dc9808) y [ladrillo 366](https://pared-viva-production.up.railway.app/ladrillo/366).
 >
 > Estado actual y límites: prototipo en Testnet, sin dinero real ni inversión. La campaña de demostración (meta 100 USDC, hitos 40/30/30 USDC, aporte mínimo 1 USDC, 600 ladrillos, fecha límite 19/12/2026) quedó sembrada en 80/100 USDC con 25 donaciones reales cuyos recuerdos están en IPFS, para que una donación en vivo de 20 USDC alcance la meta y se pueda mostrar la aprobación 2 de 3; verificar el estado antes de enviar porque puede cambiar. La votación/compra de láminas existe como contrato `fondo-barrio` desplegado, pero la interfaz web de guardianes sigue en desarrollo. Antes de mainnet se requiere auditoría, revisión legal/contable, permisos de autor/propietario/municipio y una operación de rampas en pesos.
 
@@ -43,6 +43,7 @@ Documento de trabajo para cargar el proyecto en Apex. Los corchetes `[COMPLETAR]
 - USDC de prueba (SAC): https://stellar.expert/explorer/testnet/contract/CAKOGDRIVNTTJMVT5YEI5R5EY5FOBGPJSO4QOEFNHIZZBHYH7XQNSKDP
 - Contrato `fondo-barrio`: https://stellar.expert/explorer/testnet/contract/CCCM7MQYYSSP56KKMCIUOU42NQGT54HRSCJU4SQKAR7ESHA3VDGRAFKR
 - Transacción de validación externa: https://stellar.expert/explorer/testnet/tx/a74a67ddc6626dc409479341920d32ac91d0caa2bf7344c32ab6f7836165c96b
+- Transacción de validación externa (comisión 3 %): https://stellar.expert/explorer/testnet/tx/fbb343802e56ed6e34be680621ea18b3f4a267b710387689bf33230829dc9808
 - Video del pitch: https://www.youtube.com/watch?v=8Pa3IYjvJoM
 - URL pública de la app: https://pared-viva-production.up.railway.app/
 
@@ -65,6 +66,24 @@ Completar una tabla por persona externa. No inventar datos ni usar a un integran
 | Transacción testnet, si firmó | https://stellar.expert/explorer/testnet/tx/a74a67ddc6626dc409479341920d32ac91d0caa2bf7344c32ab6f7836165c96b |
 | Captura/video, sin datos sensibles | https://pared-viva-production.up.railway.app/ladrillo/344 (el ladrillo con su recuerdo, en vivo) |
 | Consentimiento para citarla | Sí |
+
+#### Validación 2 — Rosario G. (comisión del 3 %)
+
+| Campo | Respuesta |
+|---|---|
+| Nombre o iniciales (con consentimiento) | Rosario G. (el alias que eligió en la app) |
+| Relación con el equipo | Pareja de un integrante; no participó del desarrollo |
+| Fecha y lugar | 28/11/2026, a distancia |
+| Dispositivo y wallet | Navegador web; wallet de prueba generada por la página, Testnet |
+| Qué se le pidió hacer | Usar la web publicada y adoptar un ladrillo |
+| Qué hizo realmente | Creó su wallet de prueba, eligió el ladrillo 366, escribió un recuerdo ("Me encanta saber que están fomentando arreglar algo tan lindo."), aceptó el aviso de que el recuerdo queda público en IPFS y donó 10 USDC; después revisó "Mi aporte" (1 ladrillo, guardiana) |
+| ¿Entendió qué estaba pasando? | Sí: "muy intuitiva" |
+| ¿Dónde se trabó o qué no entendió? | En ningún paso ("de verdad no, muy intuitiva"). Le gustó la animación 3D de la portada |
+| Comentario textual útil | Sobre la comisión: "me di cuenta de la comisión pero no me pareció mucho, es justo diría yo". Sobre el problema: "es algo importante seguir manteniendo murales importantes o cosas históricas" (donaría plata real) |
+| ¿Qué cambió el equipo después de la prueba? | Su donación fue la primera con la comisión activa: pagó 10,30 mientras el botón decía "Donar 10,00 USDC". Aunque ella notó la comisión por el saldo, el equipo agregó al modal el desglose a la obra / comisión / total antes de firmar, para que nadie tenga que deducirla |
+| Transacción testnet, si firmó | https://stellar.expert/explorer/testnet/tx/fbb343802e56ed6e34be680621ea18b3f4a267b710387689bf33230829dc9808 |
+| Captura/video, sin datos sensibles | https://pared-viva-production.up.railway.app/ladrillo/366 |
+| Consentimiento para citarla | Sí (respondió las preguntas para esta validación; se la cita con su alias de la app) |
 
 ### Texto breve si solo hay una validación
 

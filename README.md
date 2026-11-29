@@ -82,6 +82,14 @@ Otras páginas: `/archivo` (todos los recuerdos), `/mi-aporte` (tu aporte y reem
 
 **Decisión de demo:** el QR del cartel abre el sitio en cualquier celular sin instalar nada.
 
+## Validación con usuarios
+
+- **Pao** (externa al equipo) creó su billetera de prueba, adoptó el ladrillo 344 y donó 1 USDC sin ayuda; su recuerdo propuso la próxima pared ("seria bueno que lo hagan con salta"). [Transacción](https://stellar.expert/explorer/testnet/tx/a74a67ddc6626dc409479341920d32ac91d0caa2bf7344c32ab6f7836165c96b).
+- **Rosario G.** adoptó el ladrillo 366 y donó 10 USDC con la comisión del 3 % activa: "muy intuitiva"; sobre la comisión, "no me pareció mucho, es justo diría yo"; y donaría plata real porque "es algo importante seguir manteniendo murales importantes o cosas históricas". [Transacción](https://stellar.expert/explorer/testnet/tx/fbb343802e56ed6e34be680621ea18b3f4a267b710387689bf33230829dc9808).
+- **Qué cambiamos:** la web decía "Donar 10,00" mientras el contrato cobraba 10,30; ahora el modal muestra a la obra / comisión / total antes de firmar.
+
+Detalle en [entrega Apex](docs/demo/entrega-apex.md#plantilla-para-documentar-validación-externa).
+
 ## Documentación
 
 Índice completo en [docs/README.md](docs/README.md):

@@ -28,7 +28,7 @@ Documento de trabajo para cargar el proyecto en Apex. Los corchetes `[COMPLETAR]
 >
 > Uso de Stellar con sentido: USDC mediante Stellar Asset Contract para aportes estables; Soroban para escrow, hitos, reembolsos, guardianes y votación; eventos para actualización en vivo; bajas comisiones para microdonaciones. No usamos blockchain como adorno: las reglas críticas de confianza se ejecutan en el contrato.
 >
-> Validación externa: `[COMPLETAR con la evidencia real de la plantilla de abajo: quién probó, qué hizo, qué entendió, qué falló, qué cambió el equipo y link de transacción/captura/video si existe]`.
+> Validación externa: el 28/11/2026, Pao —una persona externa al equipo— probó el flujo completo en la web pública con una única indicación ("podés probarla apretando en Crear wallet de prueba"). Creó su billetera en el navegador, recibió USDC del grifo, eligió el ladrillo 344, escribió un recuerdo propio y donó 1 USDC en la campaña real de testnet, sin necesitar más ayuda. Su recuerdo fue además una propuesta de pared ("seria bueno que lo hagan con salta"), señal de que entendió la idea del proyecto. Evidencia: [transacción en Stellar Expert](https://stellar.expert/explorer/testnet/tx/a74a67ddc6626dc409479341920d32ac91d0caa2bf7344c32ab6f7836165c96b) y [ladrillo 344 en la web](https://pared-viva-production.up.railway.app/ladrillo/344).
 >
 > Estado actual y límites: prototipo en Testnet, sin dinero real ni inversión. La campaña de demostración (meta 100 USDC, hitos 40/30/30 USDC, aporte mínimo 1 USDC, 600 ladrillos, fecha límite 19/12/2026) quedó sembrada en 80/100 USDC con 25 donaciones reales cuyos recuerdos están en IPFS, para que una donación en vivo de 20 USDC alcance la meta y se pueda mostrar la aprobación 2 de 3; verificar el estado antes de enviar porque puede cambiar. La votación/compra de láminas existe como contrato `fondo-barrio` desplegado, pero la interfaz web de guardianes sigue en desarrollo. Antes de mainnet se requiere auditoría, revisión legal/contable, permisos de autor/propietario/municipio y una operación de rampas en pesos.
 
@@ -42,7 +42,7 @@ Documento de trabajo para cargar el proyecto en Apex. Los corchetes `[COMPLETAR]
 - Contrato `pared-viva`: https://stellar.expert/explorer/testnet/contract/CBVIWDFOSP6ZSF3HDE3ZHAPQX4LF2MX2CHFX46CWZD4QNF34RFRYQABM
 - USDC de prueba (SAC): https://stellar.expert/explorer/testnet/contract/CAKOGDRIVNTTJMVT5YEI5R5EY5FOBGPJSO4QOEFNHIZZBHYH7XQNSKDP
 - Contrato `fondo-barrio`: https://stellar.expert/explorer/testnet/contract/CCCM7MQYYSSP56KKMCIUOU42NQGT54HRSCJU4SQKAR7ESHA3VDGRAFKR
-- Transacción de validación externa: `[COMPLETAR]`
+- Transacción de validación externa: https://stellar.expert/explorer/testnet/tx/a74a67ddc6626dc409479341920d32ac91d0caa2bf7344c32ab6f7836165c96b
 - Video del pitch: https://www.youtube.com/watch?v=8Pa3IYjvJoM
 - URL pública de la app: https://pared-viva-production.up.railway.app/
 
@@ -52,23 +52,34 @@ Completar una tabla por persona externa. No inventar datos ni usar a un integran
 
 | Campo | Respuesta |
 |---|---|
-| Nombre o iniciales (con consentimiento) | `[COMPLETAR]` |
-| Relación con el equipo | `[COMPLETAR: ninguna / conocido / jurado / vecino / otro]` |
-| Fecha y lugar | `[COMPLETAR]` |
-| Dispositivo y wallet | `[COMPLETAR: laptop/celular, Freighter/Varial, Testnet]` |
-| Qué se le pidió hacer | `[COMPLETAR: mirar home, elegir ladrillo, escribir recuerdo, donar, revisar hito]` |
-| Qué hizo realmente | `[COMPLETAR]` |
-| ¿Entendió qué estaba pasando? | `[COMPLETAR]` |
-| ¿Dónde se trabó o qué no entendió? | `[COMPLETAR]` |
-| Comentario textual útil | `[COMPLETAR]` |
-| ¿Qué cambió el equipo después de la prueba? | `[COMPLETAR]` |
-| Transacción testnet, si firmó | `[COMPLETAR: link de Stellar Expert]` |
-| Captura/video, sin datos sensibles | `[COMPLETAR: link]` |
-| Consentimiento para citarla | `[COMPLETAR: sí/no]` |
+| Nombre o iniciales (con consentimiento) | Pao |
+| Relación con el equipo | Externa al equipo (conocida) |
+| Fecha y lugar | 28/11/2026, a distancia |
+| Dispositivo y wallet | Navegador web; wallet de prueba generada por la propia página (sin instalar nada), Testnet |
+| Qué se le pidió hacer | Probar la web publicada, con una sola indicación: "podés probarla apretando en Crear wallet de prueba" |
+| Qué hizo realmente | Creó su wallet de prueba, recibió USDC del grifo, recorrió el mural, eligió el ladrillo 344, escribió un recuerdo propio y donó 1 USDC en la campaña real, sin más ayuda |
+| ¿Entendió qué estaba pasando? | Sí: su recuerdo fue una propuesta para la próxima pared, o sea que entendió la dinámica del proyecto y participó de la idea |
+| ¿Dónde se trabó o qué no entendió? | Lo único que necesitó fue que le señalaran el botón "Crear wallet de prueba" para arrancar; el resto del flujo lo hizo sola |
+| Comentario textual útil | "seria bueno que lo hagan con salta" (su recuerdo, guardado en IPFS y visible en el ladrillo 344) |
+| ¿Qué cambió el equipo después de la prueba? | Nada todavía: la prueba se hizo sobre la versión final ya publicada. Queda como mejora identificada hacer más visible la entrada de "Crear wallet de prueba", que fue el único punto donde necesitó orientación |
+| Transacción testnet, si firmó | https://stellar.expert/explorer/testnet/tx/a74a67ddc6626dc409479341920d32ac91d0caa2bf7344c32ab6f7836165c96b |
+| Captura/video, sin datos sensibles | https://pared-viva-production.up.railway.app/ladrillo/344 (el ladrillo con su recuerdo, en vivo) |
+| Consentimiento para citarla | `[confirmar con ella antes de enviar]` |
 
 ### Texto breve si solo hay una validación
 
-> Validamos el flujo con `[NOMBRE/INICIALES]`, una persona externa al equipo, el `[FECHA]`. Le pedimos que recorriera el mural, eligiera un ladrillo y explicara con sus palabras qué pasaba con su aporte. `[RESUMEN DE LO QUE ENTENDIÓ Y DÓNDE SE TRABÓ]`. Como resultado, cambiamos `[CAMBIO REAL]`. Evidencia: `[LINK DE TX/CAPTURA/VIDEO]`.
+> Validamos el flujo con Pao, una persona externa al equipo, el 28/11/2026. Le pedimos que probara la web publicada y la única ayuda que necesitó fue que le señaláramos el botón "Crear wallet de prueba". A partir de ahí completó sola todo el recorrido: creó su billetera, recibió USDC del grifo, eligió el ladrillo 344, escribió un recuerdo y donó 1 USDC en la campaña real. Entendió la propuesta —su recuerdo fue una sugerencia de próxima pared— y no se trabó en ningún paso. Evidencia: [transacción](https://stellar.expert/explorer/testnet/tx/a74a67ddc6626dc409479341920d32ac91d0caa2bf7344c32ab6f7836165c96b) y [ladrillo 344](https://pared-viva-production.up.railway.app/ladrillo/344).
+
+## Tres preguntas básicas sobre el funcionamiento
+
+**¿Cómo funciona?**
+Elegís un ladrillo libre del mural, escribís un recuerdo y donás el monto que quieras (mínimo 1 USDC). Tu aporte no se lo queda nadie: queda guardado en un contrato público. Cuando la campaña llega a la meta, la plata se libera al restaurador por partes (40/30/30) y cada parte necesita la aprobación de 2 de 3 firmantes. Si no se llega a la meta antes de la fecha límite, podés pedir la devolución de tu aporte.
+
+**¿Tengo que instalar algo o saber de cripto?**
+No. Apretás "Crear wallet de prueba" y la página genera una billetera en tu navegador en segundos, le carga USDC de mentira y ya podés donar: no se instala nada y no hace falta saber de criptomonedas. (Con una billetera real se usa Freighter, pero para probar no hace falta.)
+
+**¿Qué pasa con mi recuerdo y mi aporte?**
+El recuerdo se guarda en IPFS y queda ligado a tu ladrillo en el archivo del barrio; el aporte queda registrado en la blockchain y cualquiera puede verificarlo, incluso sin que la web exista. Además, donar te hace guardián del mural: los guardianes proponen y votan cuál es la próxima pared a restaurar.
 
 ## Checklist antes de enviar Apex
 
@@ -80,4 +91,5 @@ Completar una tabla por persona externa. No inventar datos ni usar a un integran
 - [ ] Links de contratos abiertos y correctos.
 - [ ] No se afirma que la interfaz de guardianes está terminada.
 - [ ] Verificar que los 25 recuerdos sembrados cargan desde IPFS en `/ladrillo/<id>` (son reales, sembrados desde `soroban/scripts/siembra/`; no son CIDs `mock-*`).
-- [ ] Estado de campaña verificado la mañana de la demo; estaba sembrada en 80/100 USDC para que una donación en vivo de 20 USDC complete la meta durante la presentación.
+- [ ] No se afirma que los recuerdos de ejemplo son testimonios reales de vecinos: son textos escritos por el equipo, aunque sí están subidos de verdad a IPFS.
+- [ ] Estado de campaña verificado la mañana de la demo; estaba sembrada en 80/100 USDC para que una donación en vivo de 20 USDC complete la meta durante la presentación. Que nadie done en la oficial antes de la presentación.

@@ -61,6 +61,21 @@ pub enum Clave {
     Guardian(Address),
     Aprobacion(u32, Address),
     Aprobaciones(u32),
+    // Comisión de la plataforma. Son claves nuevas (agregadas después del primer despliegue),
+    // así que un `upgrade` del contrato desplegado no toca el estado existente.
+    Comision,
+    ComisionRetenida,
+    ComisionAporte(Address),
+}
+
+/// Comisión que se SUMA a cada aporte (no se descuenta de la obra): el donante paga
+/// `monto + monto * bps / 10_000`. Queda retenida en el contrato hasta que la campaña
+/// se financia; si la campaña falla se devuelve junto con el aporte.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Comision {
+    pub destino: Address,
+    pub bps: u32,
 }
 
 #[contracterror]
@@ -79,4 +94,5 @@ pub enum Error {
     MontoInsuficiente = 20,
     RecuerdoInvalido = 21,
     NoEsAprobador = 22,
+    ComisionInvalida = 23,
 }

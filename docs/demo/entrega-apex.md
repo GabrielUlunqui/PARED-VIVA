@@ -14,8 +14,8 @@ Documento de trabajo para cargar el proyecto en Apex. Los corchetes `[COMPLETAR]
 - **Etiquetas / stack:** Soroban, Stellar SDK, Freighter, Rust, TypeScript
 - **Open source:** sí
 - **GitHub:** https://github.com/GabrielUlunqui/PARED-VIVA
-- **Website:** `[COMPLETAR: URL pública de la app, si existe; no usar localhost]`
-- **Demo/video:** `[COMPLETAR: URL pública o no listada del video de respaldo, o URL de demo si el formulario la pide]`
+- **Website:** https://pared-viva-production.up.railway.app/
+- **Demo/video:** https://www.youtube.com/watch?v=8Pa3IYjvJoM
 - **Logo/capturas:** `[COMPLETAR: subir capturas reales de home, mural, ladrillo/IPFS, firmantes y explorador]`
 
 ## Descripción larga propuesta
@@ -43,8 +43,8 @@ Documento de trabajo para cargar el proyecto en Apex. Los corchetes `[COMPLETAR]
 - USDC de prueba (SAC): https://stellar.expert/explorer/testnet/contract/CAKOGDRIVNTTJMVT5YEI5R5EY5FOBGPJSO4QOEFNHIZZBHYH7XQNSKDP
 - Contrato `fondo-barrio`: https://stellar.expert/explorer/testnet/contract/CCCM7MQYYSSP56KKMCIUOU42NQGT54HRSCJU4SQKAR7ESHA3VDGRAFKR
 - Transacción de validación externa: `[COMPLETAR]`
-- Video de respaldo: `[COMPLETAR]`
-- URL pública de la app: `[COMPLETAR]`
+- Video del pitch: https://www.youtube.com/watch?v=8Pa3IYjvJoM
+- URL pública de la app: https://pared-viva-production.up.railway.app/
 
 ## Plantilla para documentar validación externa
 
@@ -72,7 +72,7 @@ Completar una tabla por persona externa. No inventar datos ni usar a un integran
 
 ## Checklist antes de enviar Apex
 
-- [ ] URL pública o decisión explícita de dejar `websiteUrl` vacío.
+- [x] URL pública cargada.
 - [ ] Video de respaldo subido y probado en navegación privada.
 - [ ] Capturas reales agregadas al formulario.
 - [ ] Validación externa documentada con evidencia.

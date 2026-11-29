@@ -49,6 +49,12 @@ const MONTO_INICIAL = '5';
           <span>USDC</span>
         </span>
       </label>
+      <dl class="comision m-0" data-comision hidden aria-live="polite">
+        <div><dt>A la obra</dt><dd data-comision-obra></dd></div>
+        <div><dt>Comisión Pared Viva (<span data-comision-pct></span>)</dt><dd data-comision-monto></dd></div>
+        <div class="total"><dt>Total que firmás</dt><dd data-comision-total></dd></div>
+        <p class="m-0"><small>La comisión se suma: a la obra le llega todo tu aporte. Queda en el contrato hasta que se alcanza la meta; si no se alcanza, te vuelve con el aporte.</small></p>
+      </dl>
     </fieldset>
 
     <label>
@@ -139,6 +145,7 @@ const MONTO_INICIAL = '5';
 
   let ladrilloId: number | null = null;
   let minimo = 0n;
+  let comisionBps = 0;
   let minimoCargado = false;
   let cidGuardado: string | null = null;
   let huellaCid = '';
@@ -203,9 +210,27 @@ const MONTO_INICIAL = '5';
     return parsearUsdc(montoInput.value);
   }
 
+  // Misma cuenta que el contrato: monto * bps / 10_000, redondeo hacia abajo.
+  function comisionDe(monto: bigint): bigint {
+    return (monto * BigInt(comisionBps)) / 10_000n;
+  }
+
+  function actualizarComision(monto: bigint | null) {
+    const caja = $('[data-comision]');
+    const visible = comisionBps > 0 && !!monto && monto >= minimo;
+    caja.hidden = !visible;
+    if (!visible || !monto) return;
+    const comision = comisionDe(monto);
+    $('[data-comision-pct]').textContent = `${(comisionBps / 100).toLocaleString('es-AR')} %`;
+    $('[data-comision-obra]').textContent = formatearUsdc(monto);
+    $('[data-comision-monto]').textContent = formatearUsdc(comision);
+    $('[data-comision-total]').textContent = formatearUsdc(monto + comision);
+  }
+
   function actualizarMonto() {
     const monto = montoActual();
     enviar.textContent = monto && monto >= minimo ? `Donar ${formatearUsdc(monto)}` : 'Donar';
+    actualizarComision(monto);
     sugeridos.forEach((b) => {
       const activo = parsearUsdc(b.dataset.monto!) === monto;
       b.classList.toggle('activo', activo);
@@ -368,7 +393,10 @@ const MONTO_INICIAL = '5';
     montoInput.focus();
     refrescarWallet();
     try {
-      minimo = (await datos.obtenerCampania()).aporteMinimo;
+      [minimo, comisionBps] = await Promise.all([
+        datos.obtenerCampania().then((c) => c.aporteMinimo),
+        datos.obtenerComisionBps(),
+      ]);
       $('[data-donar-minimo]').textContent = formatearUsdc(minimo);
       aplicarMinimo();
     } finally {
@@ -545,6 +573,35 @@ const MONTO_INICIAL = '5';
     opacity: 0.7;
   }
   .usdc-nota {
+    opacity: 0.75;
+  }
+  .comision {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid currentColor;
+    border-radius: 0.5rem;
+    border-color: color-mix(in srgb, currentColor 25%, transparent);
+  }
+  .comision div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .comision dt,
+  .comision dd {
+    margin: 0;
+  }
+  .comision dd {
+    font-variant-numeric: tabular-nums;
+  }
+  .comision .total {
+    font-weight: 700;
+    padding-top: 0.25rem;
+    border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  }
+  .comision small {
     opacity: 0.75;
   }
   .sugeridos {

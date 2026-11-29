@@ -3,9 +3,18 @@
 **Fecha:** 27 de noviembre de 2026  
 **Alcance:** investigación para el pitch y la continuidad post-hackathon. No es asesoría legal, contable ni impositiva.
 
+> **Decisión del equipo (28/11/2026): comisión del 3 % por transacción.** Pared Viva se financia con una comisión del
+> **3 % que se suma a cada aporte** (no se descuenta): si un vecino elige donar 10 USDC, paga 10,30; los 10 completos van
+> al escrow de la campaña y los 0,30 quedan retenidos en el contrato para Pared Viva. La comisión se muestra antes de
+> confirmar y no cuenta para la meta. **Implementada en el contrato `pared-viva`** (`configurar_comision`,
+> `cobrar_comision`, `comision_de`; 8 tests nuevos): se cobra a Pared Viva recién cuando la campaña se financia, y si la
+> campaña fracasa `reembolsar` devuelve aporte + comisión, así el donante recupera exactamente lo que puso. En el
+> contrato desplegado se activa con `upgrade` + `configurar_comision(destino, 300)` sin migrar estado. Las campañas institucionales, sponsors y láminas de abajo siguen como ingresos complementarios: con
+> campañas de 1.000–5.000 USDC, el 3 % son 30–150 USDC por campaña y no alcanza solo (ver §3.5).
+
 ## Resumen ejecutivo (lectura de 2 minutos)
 
-- **Modelo recomendado:** el ingreso principal no debe ser una comisión sobre las donaciones barriales. Debe ser **B2G/B2B: campañas llave en mano para municipios, DGE/escuelas, museos, fundaciones y empresas con RSE**, cobradas como fee fijo de implementación más un success fee facturado al cliente institucional. Las donaciones de vecinos quedan **100 % en el escrow público**; cualquier fee institucional se factura por fuera para no contradecir la promesa de transparencia.
+- **Modelo elegido:** comisión del **3 % sumada a cada aporte** (decisión del 28/11/2026, arriba). **Complemento recomendado:** **B2G/B2B: campañas llave en mano para municipios, DGE/escuelas, museos, fundaciones y empresas con RSE**, cobradas como fee fijo de implementación más un success fee facturado al cliente institucional. Las donaciones de vecinos quedan **100 % en el escrow público**; cualquier fee institucional se factura por fuera para no contradecir la promesa de transparencia.
 - **Secundarios:** (1) paquetes de sponsor/matching donde una parte visible va a la campaña y una parte claramente separada paga la operación de Pared Viva; (2) fee del 10 % sobre venta de láminas/merch, además del split artista/fondo. La “propina” voluntaria al donante puede probarse, pero no debe ser la fuente principal: es incierta y culturalmente puede generar fricción.
 - **La comisión pura no cierra:** con metas de 1.000–5.000 USDC, un 5 % son solo 50–250 USDC por campaña. Ni siquiera cubre operación, soporte, moderación, seguridad, rampas ni ventas. ioby, referente de crowdfunding cívico, cerró tras 16 años aun habiendo movido más de USD 21 millones, explícitamente por no encontrar sostenibilidad financiera: [ioby — Closing Our Doors](https://ioby.org/resources/closing/).
 - **Benchmark de fees:** GoFundMe cobra 0 % de plataforma y 2,9 % + USD 0,30 de procesamiento en EE. UU., financiado por propinas voluntarias; Kickstarter cobra 5 % + procesamiento si la campaña tiene éxito; Spacehive cobra 7,5 % + IVA y lo suma a la meta; Goteo cobra 5 %; Hispania Nostra cobra 7,5–10 %; Giveth y Gitcoin no retienen las donaciones. Fuentes en la tabla comparativa.
@@ -265,20 +274,23 @@ SCF Build ofrece hasta USD 150.000 en XLM, milestone-based, típicamente 3–6 m
 
 ### 3.1 Elección
 
-**Modelo principal:** servicios B2G/B2B de campañas llave en mano, con transición a licencia anual cuando haya repetición. Incluye implementación técnica, configuración de campaña, onboarding de firmantes/restaurador, soporte, moderación básica, reporte de impacto y documentación de transparencia.
+**Ingreso base (decisión del 28/11/2026):** comisión del 3 % sumada a cada aporte, cobrada en la misma transacción hacia una dirección pública de Pared Viva, visible antes de confirmar y fuera de la meta. A la obra le llega el 100 % de lo que el donante eligió donar.
+
+**Modelo complementario:** servicios B2G/B2B de campañas llave en mano, con transición a licencia anual cuando haya repetición. Incluye implementación técnica, configuración de campaña, onboarding de firmantes/restaurador, soporte, moderación básica, reporte de impacto y documentación de transparencia.
 
 **Secundario 1:** sponsors/matching por pared, separando matching para campaña y fee de gestión para Pared Viva.
 
 **Secundario 2:** fee del 10 % sobre venta bruta de láminas/merch en fase 2.
 
-**Experimental, no pilar:** propina opcional del donante.
+**Reemplazada:** la propina opcional del donante queda reemplazada por la comisión fija del 3 %.
 
 ### 3.2 Por qué descartamos otros como modelo principal
 
 | Alternativa | Pro | Contra decisiva | Decisión |
 |---|---|---|---|
-| 5–7,5 % sobre donaciones | Simple y comparable | 50–250 USDC por campaña chica; contradice “todo al mural”; no paga operación | Descartada como principal; solo success fee facturado a institución |
-| Propina voluntaria | Mantiene 100 % al mural | Incierta, fricción UX, difícil de proyectar en Argentina | Experimental, máximo 1,5–2,5 % efectivo en supuestos |
+| 5–7,5 % descontado de las donaciones | Simple y comparable | Contradice “todo al mural”; no paga operación en campañas chicas | Descartada; se eligió 3 % sumado al aporte |
+| **3 % sumado a cada aporte** | Previsible, simple, menor que Goteo/Kickstarter (5 %) y Spacehive (7,5 %); la obra recibe el 100 % de lo donado | 30–150 USDC por campaña chica: no alcanza solo | **Elegida (28/11/2026)** como ingreso base, con B2G/B2B como complemento |
+| Propina voluntaria | Mantiene 100 % al mural | Incierta, fricción UX, difícil de proyectar en Argentina | Reemplazada por la comisión del 3 % |
 | SaaS puro self-service | Escalable | Municipio/ONG no quiere operar blockchain solo al inicio; ciclo de venta largo | Primero servicio, después licencia |
 | Sponsors solos | Alto encaje local | Demanda comercial constante y episódica | Secundario |
 | Merch solo | Alineado al universo del proyecto | Volúmenes inciertos, producción/logística/derechos | Secundario fase 2 |
@@ -295,7 +307,7 @@ SCF Build ofrece hasta USD 150.000 en XLM, milestone-based, típicamente 3–6 m
 | Licencia anual | USD 6.000/año hasta 4 campañas + USD 2.000 onboarding inicial | Municipio/fundación/empresa | Panel, soporte, plantillas, reportes consolidados | Cuesta menos que 4 campañas sueltas; incentiva repetición |
 | Sponsor pared | USD 1.000–3.000 por paquete | Empresa/RSE | Matching visible + marca en web/reporte + métricas | Propuesta de split contable: 70 % a campaña, 30 % servicio; publicar ambos |
 | Láminas/merch | 10 % del bruto para Pared Viva | Comprador dentro del precio | Checkout, split, reporte | Producción/envío y split artista/fondo separados |
-| Propina plataforma | Sugerida 5 %, editable a 0 | Donante | Infraestructura y soporte | Treasury separada; no cuenta para meta |
+| Comisión por transacción | 3 % sumado a cada aporte | Donante | Infraestructura, operación y soporte | Dirección pública separada; visible antes de confirmar; no cuenta para meta |
 
 “0 % de fee de plataforma” no significa costo total cero para el usuario: la red Stellar, el spread y las rampas/pasarelas pueden cobrar aparte. La UX debe mostrar el costo total estimado antes de confirmar y distinguir fee de Pared Viva, costo de red y costo del proveedor de rampa.
 
@@ -320,16 +332,16 @@ SCF Build ofrece hasta USD 150.000 en XLM, milestone-based, típicamente 3–6 m
 - Success fee: 5 % del GMV, facturado al cliente institucional fuera del escrow.
 - Sponsor service: USD 300/campaña patrocinada en año 1 y USD 400–500 en año 3.
 - Merch: 10 % del bruto.
-- Propina efectiva: 1,5 % pesimista, 2 % base, 2,5 % optimista del GMV.
+- Comisión por transacción: 3 % del GMV, sumada a cada aporte (reemplaza a la propina; antes 1,5–2,5 % efectivo). No incluye reembolsos.
 - Una licencia anual de USD 6.000 cubre hasta 4 campañas.
 
 #### Año 1 — post-hackathon/pilotos
 
-| Escenario | Campañas | GMV prom. | Fee fijo/licencias | Success 5 % | Sponsor service | Merch 10 % | Tips efectivos | Ingresos | Costos | Neto antes de grants |
+| Escenario | Campañas | GMV prom. | Fee fijo/licencias | Success 5 % | Sponsor service | Merch 10 % | Comisión 3 % | Ingresos | Costos | Neto antes de grants |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Pesimista | 2 | 2.000 | 3.000 | 200 | 300 | 50 | 60 | **3.610** | **8.000** | **-4.390** |
-| Base | 4 | 3.000 | 9.000 | 600 | 900 | 200 | 240 | **10.940** | **16.500** | **-5.560** |
-| Optimista | 8 | 4.000 | 20.000 | 1.600 | 1.500 | 500 | 800 | **24.400** | **22.000** | **+2.400** |
+| Pesimista | 2 | 2.000 | 3.000 | 200 | 300 | 50 | 120 | **3.670** | **8.000** | **-4.330** |
+| Base | 4 | 3.000 | 9.000 | 600 | 900 | 200 | 360 | **11.060** | **16.500** | **-5.440** |
+| Optimista | 8 | 4.000 | 20.000 | 1.600 | 1.500 | 500 | 960 | **24.560** | **22.000** | **+2.560** |
 
 **Detalle del base año 1:** los USD 9.000 fijos suponen dos pilotos × USD 1.500 más dos campañas estándar × USD 3.000. El sponsor service supone 3 campañas patrocinadas × USD 300.
 
@@ -337,11 +349,11 @@ SCF Build ofrece hasta USD 150.000 en XLM, milestone-based, típicamente 3–6 m
 
 #### Año 3 — operación escalada
 
-| Escenario | Campañas | GMV prom. | Fee fijo/licencias | Success 5 % | Sponsor service | Merch 10 % | Tips efectivos | Ingresos | Costos | Neto antes de grants |
+| Escenario | Campañas | GMV prom. | Fee fijo/licencias | Success 5 % | Sponsor service | Merch 10 % | Comisión 3 % | Ingresos | Costos | Neto antes de grants |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Pesimista | 8 | 2.500 | 16.000 | 1.000 | 1.600 | 400 | 300 | **19.300** | **35.000** | **-15.700** |
-| Base | 30 | 3.500 | 63.000 | 5.250 | 6.000 | 2.000 | 2.100 | **78.350** | **72.000** | **+6.350** |
-| Optimista | 60 | 5.000 | 144.000 | 15.000 | 18.000 | 6.000 | 7.500 | **190.500** | **135.000** | **+55.500** |
+| Pesimista | 8 | 2.500 | 16.000 | 1.000 | 1.600 | 400 | 600 | **19.600** | **35.000** | **-15.400** |
+| Base | 30 | 3.500 | 63.000 | 5.250 | 6.000 | 2.000 | 3.150 | **79.400** | **72.000** | **+7.400** |
+| Optimista | 60 | 5.000 | 144.000 | 15.000 | 18.000 | 6.000 | 9.000 | **192.000** | **135.000** | **+57.000** |
 
 **Detalle del base año 3:** 3 licencias × USD 6.000 = USD 18.000 cubriendo 12 campañas; 18 campañas standalone × USD 2.500 = USD 45.000; total fijo/licencias USD 63.000. Equilibrio apenas positivo: el negocio necesita repetición institucional, no solo más donantes.
 
@@ -379,8 +391,8 @@ SCF Build ofrece hasta USD 150.000 en XLM, milestone-based, típicamente 3–6 m
 
 | Prioridad | Acción | Responsable | Esfuerzo |
 |---|---|---|---|
-| Alta | En el pitch, presentar el modelo principal como **campañas llave en mano B2G/B2B**, con donaciones vecinales a 0 % obligatorio; no prometer que la comisión minorista sostiene el proyecto. | Todo el equipo | S |
-| Alta | Mantener la demo en testnet y no implementar fees ni rampas reales; mostrar meta 100 USDC, hitos 40/30/30, reembolso, excedente y guardianes. | A + B | S |
+| Alta | En el pitch, presentar la **comisión del 3 % sumada a cada aporte** como ingreso base, y las campañas llave en mano B2G/B2B como complemento; no prometer que la comisión sola sostiene el proyecto. | Todo el equipo | S |
+| Alta | Mantener la demo en testnet sin rampas reales; la comisión del 3 % ya está en el contrato (retenida hasta financiar, devuelta si la campaña falla); falta activarla en el contrato desplegado. | A + B | M |
 | Alta | Conseguir una reunión/carta de interés con Dirección de Cultura/MMAMM usando el relevamiento de murales como anzuelo. | C + todo el equipo | M |
 | Alta | Definir y ejecutar un sprint de 30 días para pedir Instaward vía Capítulo Argentina; incluir pilot, 10 usuarios externos, reporte de impacto y prueba de rampa. | Todo el equipo | M |
 | Alta | Hacer una prueba real pequeña de on/off ramp en Mendoza con Vesseo/MoneyGram y otra con Lemon o Ripio; registrar costo total, tiempo, KYC, memo y errores. | B | M |
@@ -413,11 +425,11 @@ SCF Build ofrece hasta USD 150.000 en XLM, milestone-based, típicamente 3–6 m
 
 ### 10 segundos
 
-“Pared Viva vende infraestructura transparente para que municipios, empresas y comunidades restauren murales: los vecinos donan sin comisión obligatoria y las instituciones pagan por campañas verificables.”
+“Pared Viva se sostiene con una comisión del 3 % que se suma a cada aporte: a la obra le llega el 100 % de lo que donaste. Y las instituciones pagan por campañas verificables llave en mano.”
 
 ### 30 segundos
 
-“Nuestro negocio no es quedarnos con la donación del vecino. El vecino dona a un escrow público, con reembolso si la campaña fracasa y hitos aprobados 2 de 3. Pared Viva cobra a municipios, fundaciones y empresas por implementar y operar campañas llave en mano, con reportes de impacto; además suma sponsors por pared y un pequeño fee sobre láminas. Así mantenemos la promesa de transparencia y evitamos depender de comisiones de campañas de apenas 1.000 a 5.000 dólares.”
+“Nuestro negocio no es quedarnos con la donación del vecino: le sumamos un 3 % visible a cada aporte y lo que eligió donar llega completo. El vecino dona a un escrow público, con reembolso si la campaña fracasa y hitos aprobados 2 de 3. Pared Viva cobra a municipios, fundaciones y empresas por implementar y operar campañas llave en mano, con reportes de impacto; además suma sponsors por pared y un pequeño fee sobre láminas. Así mantenemos la promesa de transparencia y evitamos depender de comisiones de campañas de apenas 1.000 a 5.000 dólares.”
 
 ### 60 segundos
 

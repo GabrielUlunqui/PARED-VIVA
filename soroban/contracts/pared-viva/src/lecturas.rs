@@ -1,7 +1,7 @@
 use soroban_sdk::{Address, Env, Vec};
 
 use crate::almacen;
-use crate::tipos::{Clave, Ladrillo, Resumen};
+use crate::tipos::{Clave, Comision, Ladrillo, Resumen};
 
 pub fn estado(env: &Env) -> Resumen {
     let config = almacen::config(env);
@@ -66,4 +66,16 @@ pub fn firmantes(env: &Env) -> Vec<Address> {
 
 pub fn es_guardian(env: &Env, direccion: Address) -> bool {
     almacen::leer(env, &Clave::Guardian(direccion)).unwrap_or(false)
+}
+
+pub fn comision(env: &Env) -> Option<Comision> {
+    almacen::comision(env)
+}
+
+pub fn comision_de(env: &Env, monto: i128) -> i128 {
+    almacen::comision_de(env, monto)
+}
+
+pub fn comision_retenida(env: &Env) -> i128 {
+    almacen::comision_retenida(env)
 }

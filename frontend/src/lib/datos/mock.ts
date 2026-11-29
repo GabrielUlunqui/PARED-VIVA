@@ -126,6 +126,9 @@ export const fuenteMock: FuenteDatos = {
   async obtenerCampania() {
     return campania();
   },
+  async obtenerComisionBps() {
+    return 300;
+  },
   async obtenerLadrillos() {
     return [...ladrillos.values()];
   },

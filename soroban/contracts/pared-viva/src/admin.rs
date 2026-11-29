@@ -1,7 +1,7 @@
 use soroban_sdk::{Address, BytesN, Env};
 
 use crate::almacen;
-use crate::tipos::Error;
+use crate::tipos::{Comision, Error};
 
 /// Reemplaza un firmante con la aprobación explícita de los otros dos.
 /// Ambos aprobadores firman la transacción; deben ser firmantes actuales
@@ -49,4 +49,17 @@ pub fn upgrade(env: &Env, hash: BytesN<32>) {
     let config = almacen::config(env);
     config.admin.require_auth();
     env.deployer().update_current_contract_wasm(hash);
+}
+
+/// Fija (o cambia) la comisión de la plataforma, con la firma del admin. Tope: 10 %.
+/// Vale para los aportes que entren desde ese momento; los anteriores no cambian.
+pub fn configurar_comision(env: &Env, destino: Address, bps: u32) -> Result<(), Error> {
+    let config = almacen::config(env);
+    config.admin.require_auth();
+    if bps > almacen::COMISION_MAX_BPS || destino == env.current_contract_address() {
+        return Err(Error::ComisionInvalida);
+    }
+    almacen::guardar_comision(env, &Comision { destino, bps });
+    almacen::extender_instancia(env);
+    Ok(())
 }

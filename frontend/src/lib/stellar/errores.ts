@@ -11,6 +11,7 @@ export const ERRORES_CONTRATO: Record<number, string> = {
   20: 'El monto es menor al aporte mínimo.',
   21: 'No se pudo registrar tu recuerdo (llegó vacío o demasiado largo). Probá guardarlo de nuevo.',
   22: 'Solo los otros firmantes de la campaña pueden cambiar a un firmante.',
+  23: 'La comisión configurada no es válida (tope 10 %).',
 };
 
 const ERRORES_TOKEN: Record<number, string> = {

@@ -1,7 +1,7 @@
 use soroban_sdk::{Address, Env, String};
 
 use crate::almacen;
-use crate::eventos::Donacion;
+use crate::eventos::{ComisionCobrada, Donacion};
 use crate::tipos::{Clave, Error, Estado, Ladrillo};
 
 pub fn donar(env: &Env, donante: Address, ladrillo_id: u32, recuerdo_cid: String, monto: i128) -> Result<(), Error> {
@@ -25,7 +25,11 @@ pub fn donar(env: &Env, donante: Address, ladrillo_id: u32, recuerdo_cid: String
         return Err(Error::RecuerdoInvalido);
     }
 
-    almacen::token(env, &config).transfer(&donante, &env.current_contract_address(), &monto);
+    // La comisión se suma al aporte: a la obra le llega `monto` entero. Un solo transfer por el total;
+    // la comisión queda retenida en el contrato hasta que la campaña se financia.
+    let comision = almacen::comision_de(env, monto);
+    let total = monto.checked_add(comision).ok_or(Error::MontoInsuficiente)?;
+    almacen::token(env, &config).transfer(&donante, &env.current_contract_address(), &total);
 
     let ladrillo = Ladrillo {
         id: ladrillo_id,
@@ -45,15 +49,24 @@ pub fn donar(env: &Env, donante: Address, ladrillo_id: u32, recuerdo_cid: String
     let aporte_previo: i128 = almacen::leer(env, &clave_aporte).unwrap_or(0);
     almacen::guardar(env, &clave_aporte, &(aporte_previo + monto));
     almacen::guardar(env, &Clave::Guardian(donante.clone()), &true);
+    if comision > 0 {
+        let clave_comision = Clave::ComisionAporte(donante.clone());
+        let previa: i128 = almacen::leer(env, &clave_comision).unwrap_or(0);
+        almacen::guardar(env, &clave_comision, &(previa + comision));
+        almacen::guardar_comision_retenida(env, almacen::comision_retenida(env) + comision);
+    }
     almacen::extender_instancia(env);
 
     Donacion {
         ladrillo_id,
-        donante,
+        donante: donante.clone(),
         monto,
         recuerdo: recuerdo_cid,
     }
     .publish(env);
+    if comision > 0 {
+        ComisionCobrada { ladrillo_id, donante, monto: comision }.publish(env);
+    }
 
     Ok(())
 }

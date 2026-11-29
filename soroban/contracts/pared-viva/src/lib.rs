@@ -13,8 +13,8 @@ mod tipos;
 #[cfg(test)]
 mod test;
 
-pub use eventos::{Donacion, HitoAprobado, HitoPagado, Reembolso};
-pub use tipos::{Clave, Config, Error, Estado, Ladrillo, Resumen};
+pub use eventos::{ComisionCobrada, ComisionPagada, Donacion, HitoAprobado, HitoPagado, Reembolso};
+pub use tipos::{Clave, Comision, Config, Error, Estado, Ladrillo, Resumen};
 
 use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, String, Vec};
 
@@ -86,5 +86,27 @@ impl ParedViva {
 
     pub fn upgrade(env: Env, hash: BytesN<32>) {
         admin::upgrade(&env, hash)
+    }
+
+    // Comisión de la plataforma: 3 % que se suma a cada aporte (docs/negocio/modelo-de-negocio.md).
+
+    pub fn configurar_comision(env: Env, destino: Address, bps: u32) -> Result<(), Error> {
+        admin::configurar_comision(&env, destino, bps)
+    }
+
+    pub fn cobrar_comision(env: Env) -> Result<i128, Error> {
+        reembolso::cobrar_comision(&env)
+    }
+
+    pub fn comision(env: Env) -> Option<Comision> {
+        lecturas::comision(&env)
+    }
+
+    pub fn comision_de(env: Env, monto: i128) -> i128 {
+        lecturas::comision_de(&env, monto)
+    }
+
+    pub fn comision_retenida(env: Env) -> i128 {
+        lecturas::comision_retenida(&env)
     }
 }

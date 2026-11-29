@@ -50,7 +50,8 @@ export const Errors = {
   9: {message:"SinAporte"},
   20: {message:"MontoInsuficiente"},
   21: {message:"RecuerdoInvalido"},
-  22: {message:"NoEsAprobador"}
+  22: {message:"NoEsAprobador"},
+  23: {message:"ComisionInvalida"}
 }
 
 
@@ -84,6 +85,17 @@ export interface Resumen {
 }
 
 
+/**
+ * Comisión que se SUMA a cada aporte (no se descuenta de la obra): el donante paga
+ * `monto + monto * bps / 10_000`. Queda retenida en el contrato hasta que la campaña
+ * se financia; si la campaña falla se devuelve junto con el aporte.
+ */
+export interface Comision {
+  bps: u32;
+  destino: string;
+}
+
+
 export interface Ladrillo {
   donante: string;
   fecha: u64;
@@ -91,6 +103,8 @@ export interface Ladrillo {
   monto: i128;
   recuerdo: string;
 }
+
+
 
 
 
@@ -118,6 +132,11 @@ export interface Client {
   upgrade: ({hash}: {hash: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<null>>
 
   /**
+   * Construct and simulate a comision transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  comision: (options?: MethodOptions) => Promise<AssembledTransaction<Option<Comision>>>
+
+  /**
    * Construct and simulate a ladrillo transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    */
   ladrillo: ({id}: {id: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Option<Ladrillo>>>
@@ -136,6 +155,11 @@ export interface Client {
    * Construct and simulate a reembolsar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    */
   reembolsar: ({donante}: {donante: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<i128>>>
+
+  /**
+   * Construct and simulate a comision_de transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  comision_de: ({monto}: {monto: i128}, options?: MethodOptions) => Promise<AssembledTransaction<i128>>
 
   /**
    * Construct and simulate a es_guardian transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
@@ -163,14 +187,29 @@ export interface Client {
   total_ocupados: (options?: MethodOptions) => Promise<AssembledTransaction<u32>>
 
   /**
+   * Construct and simulate a cobrar_comision transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  cobrar_comision: (options?: MethodOptions) => Promise<AssembledTransaction<Result<i128>>>
+
+  /**
    * Construct and simulate a ladrillos_pagina transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    */
   ladrillos_pagina: ({desde, limite}: {desde: u32, limite: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Array<Ladrillo>>>
 
   /**
+   * Construct and simulate a comision_retenida transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  comision_retenida: (options?: MethodOptions) => Promise<AssembledTransaction<i128>>
+
+  /**
    * Construct and simulate a retirar_excedente transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    */
   retirar_excedente: (options?: MethodOptions) => Promise<AssembledTransaction<Result<i128>>>
+
+  /**
+   * Construct and simulate a configurar_comision transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   */
+  configurar_comision: ({destino, bps}: {destino: string, bps: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
 }
 export class Client extends ContractClient {
@@ -196,27 +235,35 @@ export class Client extends ContractClient {
         "AAAAAAAAAAAAAAAGYXBvcnRlAAAAAAABAAAAAAAAAAdkb25hbnRlAAAAABMAAAABAAAACw==",
         "AAAAAAAAAAAAAAAGZXN0YWRvAAAAAAAAAAAAAQAAB9AAAAAHUmVzdW1lbgA=",
         "AAAAAAAAAAAAAAAHdXBncmFkZQAAAAABAAAAAAAAAARoYXNoAAAD7gAAACAAAAAA",
+        "AAAAAAAAAAAAAAAIY29taXNpb24AAAAAAAAAAQAAA+gAAAfQAAAACENvbWlzaW9u",
         "AAAAAAAAAAAAAAAIbGFkcmlsbG8AAAABAAAAAAAAAAJpZAAAAAAABAAAAAEAAAPoAAAH0AAAAAhMYWRyaWxsbw==",
         "AAAAAAAAAAAAAAAJZmlybWFudGVzAAAAAAAAAAAAAAEAAAPqAAAAEw==",
         "AAAAAAAAAAAAAAAJbGFkcmlsbG9zAAAAAAAAAAAAAAEAAAPqAAAH0AAAAAhMYWRyaWxsbw==",
         "AAAAAAAAAAAAAAAKcmVlbWJvbHNhcgAAAAAAAQAAAAAAAAAHZG9uYW50ZQAAAAATAAAAAQAAA+kAAAALAAAAAw==",
+        "AAAAAAAAAAAAAAALY29taXNpb25fZGUAAAAAAQAAAAAAAAAFbW9udG8AAAAAAAALAAAAAQAAAAs=",
         "AAAAAAAAAAAAAAALZXNfZ3VhcmRpYW4AAAAAAQAAAAAAAAAJZGlyZWNjaW9uAAAAAAAAEwAAAAEAAAAB",
         "AAAAAAAAAAAAAAAMYXByb2JhY2lvbmVzAAAAAQAAAAAAAAAEaGl0bwAAAAQAAAABAAAD6gAAABM=",
         "AAAAAAAAAAAAAAAMYXByb2Jhcl9oaXRvAAAAAgAAAAAAAAAIZmlybWFudGUAAAATAAAAAAAAAARoaXRvAAAABAAAAAEAAAPpAAAAAgAAAAM=",
         "AAAAAAAAAAAAAAANX19jb25zdHJ1Y3RvcgAAAAAAAAEAAAAAAAAABmNvbmZpZwAAAAAH0AAAAAZDb25maWcAAAAAAAA=",
         "AAAAAAAAAAAAAAAOcm90YXJfZmlybWFudGUAAAAAAAQAAAAAAAAACmFwcm9iYWRvcjEAAAAAABMAAAAAAAAACmFwcm9iYWRvcjIAAAAAABMAAAAAAAAACHNhbGllbnRlAAAAEwAAAAAAAAAFbnVldm8AAAAAAAATAAAAAQAAA+kAAAACAAAAAw==",
         "AAAAAAAAAAAAAAAOdG90YWxfb2N1cGFkb3MAAAAAAAAAAAABAAAABA==",
+        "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",
+        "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",
-        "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",
+        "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",
+        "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",
         "AAAAAQAAAAAAAAAAAAAACExhZHJpbGxvAAAABQAAAAAAAAAHZG9uYW50ZQAAAAATAAAAAAAAAAVmZWNoYQAAAAAAAAYAAAAAAAAAAmlkAAAAAAAEAAAAAAAAAAVtb250bwAAAAAAAAsAAAAAAAAACHJlY3VlcmRvAAAAEA==",
         "AAAABQAAAAAAAAAAAAAACERvbmFjaW9uAAAAAQAAAAhkb25hY2lvbgAAAAQAAAAAAAAAC2xhZHJpbGxvX2lkAAAAAAQAAAABAAAAAAAAAAdkb25hbnRlAAAAABMAAAAAAAAAAAAAAAVtb250bwAAAAAAAAsAAAAAAAAAAAAAAAhyZWN1ZXJkbwAAABAAAAAAAAAAAQ==",
         "AAAABQAAAAAAAAAAAAAACVJlZW1ib2xzbwAAAAAAAAEAAAAJcmVlbWJvbHNvAAAAAAAAAgAAAAAAAAAHZG9uYW50ZQAAAAATAAAAAAAAAAAAAAAFbW9udG8AAAAAAAALAAAAAAAAAAE=",
         "AAAABQAAAAAAAAAAAAAACkhpdG9QYWdhZG8AAAAAAAEAAAAJaGl0b19wYWdvAAAAAAAAAwAAAAAAAAAEaGl0bwAAAAQAAAABAAAAAAAAAAtyZXN0YXVyYWRvcgAAAAATAAAAAAAAAAAAAAAFbW9udG8AAAAAAAALAAAAAAAAAAE=",
-        "AAAABQAAAAAAAAAAAAAADEhpdG9BcHJvYmFkbwAAAAEAAAAHaGl0b19vawAAAAADAAAAAAAAAARoaXRvAAAABAAAAAEAAAAAAAAACGZpcm1hbnRlAAAAEwAAAAAAAAAAAAAADGFwcm9iYWNpb25lcwAAAAQAAAAAAAAAAQ==" ]),
+        "AAAABQAAAAAAAAAAAAAADEhpdG9BcHJvYmFkbwAAAAEAAAAHaGl0b19vawAAAAADAAAAAAAAAARoaXRvAAAABAAAAAEAAAAAAAAACGZpcm1hbnRlAAAAEwAAAAAAAAAAAAAADGFwcm9iYWNpb25lcwAAAAQAAAAAAAAAAQ==",
+        "AAAABQAAAAAAAAAAAAAADkNvbWlzaW9uUGFnYWRhAAAAAAABAAAADWNvbWlzaW9uX3BhZ28AAAAAAAACAAAAAAAAAAdkZXN0aW5vAAAAABMAAAAAAAAAAAAAAAVtb250bwAAAAAAAAsAAAAAAAAAAQ==",
+        "AAAABQAAAAAAAAAAAAAAD0NvbWlzaW9uQ29icmFkYQAAAAABAAAACGNvbWlzaW9uAAAAAwAAAAAAAAALbGFkcmlsbG9faWQAAAAABAAAAAEAAAAAAAAAB2RvbmFudGUAAAAAEwAAAAAAAAAAAAAABW1vbnRvAAAAAAAACwAAAAAAAAAB" ]),
       options
     )
   }
@@ -225,16 +272,21 @@ export class Client extends ContractClient {
         aporte: this.txFromJSON<i128>,
         estado: this.txFromJSON<Resumen>,
         upgrade: this.txFromJSON<null>,
+        comision: this.txFromJSON<Option<Comision>>,
         ladrillo: this.txFromJSON<Option<Ladrillo>>,
         firmantes: this.txFromJSON<Array<string>>,
         ladrillos: this.txFromJSON<Array<Ladrillo>>,
         reembolsar: this.txFromJSON<Result<i128>>,
+        comision_de: this.txFromJSON<i128>,
         es_guardian: this.txFromJSON<boolean>,
         aprobaciones: this.txFromJSON<Array<string>>,
         aprobar_hito: this.txFromJSON<Result<void>>,
         rotar_firmante: this.txFromJSON<Result<void>>,
         total_ocupados: this.txFromJSON<u32>,
+        cobrar_comision: this.txFromJSON<Result<i128>>,
         ladrillos_pagina: this.txFromJSON<Array<Ladrillo>>,
-        retirar_excedente: this.txFromJSON<Result<i128>>
+        comision_retenida: this.txFromJSON<i128>,
+        retirar_excedente: this.txFromJSON<Result<i128>>,
+        configurar_comision: this.txFromJSON<Result<void>>
   }
 }

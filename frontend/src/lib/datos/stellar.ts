@@ -12,6 +12,16 @@ type LadrilloRed = {
   fecha: bigint;
 };
 
+// Un contrato desplegado antes de la comisión no tiene `comision()`: la simulación falla y se toma 0.
+async function comisionRed(): Promise<number> {
+  try {
+    const cliente = await clienteParedViva();
+    return (await cliente.comision()).result?.bps ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
 function convertirLadrillo(l: LadrilloRed): Ladrillo {
   return { id: l.id, donante: l.donante, monto: l.monto, recuerdoCid: l.recuerdo, fecha: Number(l.fecha) };
 }
@@ -59,6 +69,7 @@ async function ladrillosRed(): Promise<Ladrillo[]> {
 
 export const fuenteStellar: FuenteDatos = {
   obtenerCampania: () => memoizar('campania', campaniaRed),
+  obtenerComisionBps: () => memoizar('comision', comisionRed),
   obtenerLadrillos: () => memoizar('ladrillos', ladrillosRed),
   async obtenerLadrillo(id) {
     const cliente = await clienteParedViva();

@@ -30,6 +30,22 @@ pub struct HitoPagado {
     pub monto: i128,
 }
 
+#[contractevent(topics = ["comision"], data_format = "vec")]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ComisionCobrada {
+    #[topic]
+    pub ladrillo_id: u32,
+    pub donante: Address,
+    pub monto: i128,
+}
+
+#[contractevent(topics = ["comision_pago"], data_format = "vec")]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ComisionPagada {
+    pub destino: Address,
+    pub monto: i128,
+}
+
 #[contractevent(topics = ["reembolso"], data_format = "vec")]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Reembolso {

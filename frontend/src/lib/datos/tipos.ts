@@ -8,4 +8,6 @@ export interface FuenteDatos {
   obtenerHitos(): Promise<Hito[]>;
   obtenerFirmantes(): Promise<string[]>;
   obtenerAporte(direccion: string): Promise<MiAporte>;
+  /** Comisión de la plataforma en puntos básicos (300 = 3 %); 0 si el contrato no la tiene. */
+  obtenerComisionBps(): Promise<number>;
 }

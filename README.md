@@ -1,6 +1,6 @@
 # Pared Viva
 
-> Otros proyectos financian la restauración de un mural. Pared Viva hace que el mural se mantenga solo, guarde la memoria del barrio y elija qué pared salvar después.
+> Otros financian una restauración. Nosotros, la memoria de un lugar. Pared Viva financia la restauración de cualquier patrimonio histórico (un mural, una fachada, un monumento) con donaciones transparentes en Stellar: la obra se mantiene sola, guarda la memoria del lugar y su comunidad elige qué salvar después. El primer caso es un mural de Mendoza.
 
 [![CI](https://github.com/GabrielUlunqui/PARED-VIVA/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielUlunqui/PARED-VIVA/actions/workflows/ci.yml) [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](LICENSE)
 
@@ -10,7 +10,7 @@
 
 ## Probalo en 5 minutos (testnet)
 
-**Demo en vivo: [URL pública a completar]**
+**Demo en vivo: [https://pared-viva-production.up.railway.app/](https://pared-viva-production.up.railway.app/)** · **Video del pitch (2 min): [YouTube](https://www.youtube.com/watch?v=8Pa3IYjvJoM)**
 
 Pared Viva está desplegado en **Stellar Testnet**. No uses fondos reales.
 
@@ -18,9 +18,10 @@ Pared Viva está desplegado en **Stellar Testnet**. No uses fondos reales.
 
 - Adoptás un ladrillo digital del mural y dejás un recuerdo (texto/foto) que queda guardado en IPFS para siempre.
 - Tu donación en USDC queda en un escrow en el contrato, no en manos de nadie.
-- Si la campaña llega a la meta, el restaurador cobra por hitos y solo cuando 2 de 3 firmantes del barrio aprueban.
+- Si la campaña llega a la meta, el restaurador cobra por hitos y solo cuando 2 de 3 firmantes de la comunidad aprueban.
 - Si no se llega a la meta, recuperás todo tu aporte directamente del contrato.
-- El excedente y la venta de láminas alimentan un fondo de mantenimiento del barrio, y los donantes ("guardianes") votan qué pared proponer después, como consulta comunitaria (por ahora en el contrato `fondo-barrio`; la pantalla web de votación es el próximo paso).
+- Pared Viva se sostiene con una **comisión del 3 % que se suma a cada aporte** (donás 10 → a la obra 10, comisión 0,30, total 10,30), visible antes de firmar y registrada en el contrato. Queda retenida hasta que la campaña se financia; si falla, vuelve con el aporte.
+- El excedente y la venta de láminas alimentan un fondo de mantenimiento de la obra, y los donantes ("guardianes") votan qué pared proponer después, como consulta comunitaria (por ahora en el contrato `fondo-barrio`; la pantalla web de votación es el próximo paso).
 
 ### Flujo del dinero
 
@@ -124,25 +125,25 @@ Otras páginas: `/archivo` (todos los recuerdos), `/mi-aporte` (tu aporte y reem
 
 ## 1. La idea
 
-Una colecta en USDC para restaurar un mural de un barrio de Mendoza. El mural se divide en una grilla de **ladrillos digitales**: cada aporte adopta un ladrillo, lo "pinta" en el mural virtual en tiempo real y le suma un **recuerdo** (foto, texto o audio) del donante. El archivo de la memoria del barrio se construye con las mismas donaciones.
+Una colecta en USDC para restaurar cualquier patrimonio histórico que valga la pena salvar: un mural, una fachada, un monumento. El primer caso es un mural de Mendoza. La obra se divide en una grilla de **ladrillos digitales**: cada aporte adopta un ladrillo, lo "pinta" en la obra virtual en tiempo real y le suma un **recuerdo** (foto, texto o audio) del donante. El archivo de la memoria del lugar se construye con las mismas donaciones.
 
 Un contrato en Soroban guarda los fondos y los libera **por hitos** al restaurador cuando aprueban **2 de 3 firmantes**. Si no se llega a la meta antes de la fecha límite, **cada donante recupera su aporte**.
 
-Después de restaurado, el mural sigue vivo:
+Después de restaurada, la obra sigue viva:
 
 - La **venta de láminas** reparte automáticamente entre el artista y un **fondo de mantenimiento**.
-- Cada donante es **guardián** (token intransferible) y **vota qué pared del barrio se restaura después**.
+- Cada donante es **guardián** (token intransferible) y **vota qué obra se restaura después**.
 - Un **QR en la pared física** abre el archivo de voces y recuerdos del lugar.
 
 ## 2. El problema
 
 | Problema | Cómo lo resuelve Pared Viva |
 |---|---|
-| Las colectas barriales no son transparentes: nadie sabe en qué se gastó la plata | Fondos en un contrato público; se liberan solo por hitos aprobados por 2 de 3 firmantes |
+| Las colectas para restaurar no son transparentes: nadie sabe en qué se gastó la plata | Fondos en un contrato público; se liberan solo por hitos aprobados por 2 de 3 firmantes |
 | Si la colecta fracasa, la plata queda en el limbo | Reembolso automático si no se llega a la meta antes de la fecha límite |
 | La memoria del lugar (fotos, historias) se pierde o se modifica | Cada recuerdo queda anclado on-chain con su hash: nadie puede alterarlo |
-| Un mural restaurado se vuelve a deteriorar y no hay plata para mantenerlo | Láminas y cuidadores alimentan un fondo de mantenimiento permanente |
-| Cada campaña termina y la comunidad se dispersa | Los guardianes votan la próxima pared: la campaña se vuelve un protocolo de barrio |
+| Una obra restaurada se vuelve a deteriorar y no hay plata para mantenerlo | Láminas y cuidadores alimentan un fondo de mantenimiento permanente |
+| Cada campaña termina y la comunidad se dispersa | Los guardianes votan la próxima obra: la campaña se vuelve un protocolo de la comunidad |
 
 ## 3. Cómo funciona
 
@@ -277,6 +278,11 @@ pub struct Config {
 | `firmantes()` | Lectura | Los 3 firmantes (panel `/firmantes`) |
 | `aprobaciones(hito)` | Lectura | Firmantes que ya aprobaron ese hito (panel `/firmantes`) |
 | `es_guardian(direccion)` | Lectura | Usada por `fondo-barrio` para habilitar votos |
+| `configurar_comision(destino, bps)` | Admin | `require_auth` del admin; fija la comisión de la plataforma en puntos básicos (300 = 3 %, tope 10 %) y la dirección que la cobra. Vale para los aportes siguientes |
+| `cobrar_comision()` | Cualquiera | Con la campaña financiada o completada, envía la comisión retenida a su destino (una sola vez) |
+| `comision()` / `comision_de(monto)` / `comision_retenida()` | Lectura | Configuración vigente, cuánto se suma a un aporte de `monto` y cuánto hay retenido |
+
+**Comisión de la plataforma (modelo de negocio):** `donar` cobra `monto + monto * bps / 10_000` en una sola transferencia. A la obra le cuenta `monto` entero (`recaudado`, `aporte` y el ladrillo no incluyen la comisión). La comisión queda retenida en el contrato: si la campaña falla, `reembolsar` la devuelve junto con el aporte; si se financia, `cobrar_comision` la envía a Pared Viva, y `retirar_excedente` nunca la toma como sobrante. Las claves de almacenamiento son nuevas, así que se activa en el contrato desplegado con `upgrade` + `configurar_comision(destino, 300)` sin migrar estado. Detalle y números en el [modelo de negocio](docs/negocio/modelo-de-negocio.md).
 
 **Modelo de datos:**
 
@@ -625,11 +631,13 @@ Una tarea está terminada cuando: funciona en testnet, tiene tests (si es contra
 
 ## 14. Guion de la demo
 
-1. **El problema (30 s):** foto del mural deteriorado. "El barrio quiere restaurarlo, pero nadie confía en una colecta."
+1. **El problema (30 s):** foto de la obra deteriorada. "La gente quiere restaurarla, pero siempre choca con la misma pregunta: ¿adónde va la plata?"
 2. **Donar en vivo (60 s):** el público escanea el QR y mira el mural en modo lectura desde el celular. En la laptop de presentación, una persona externa elige un ladrillo, deja un recuerdo y firma con Freighter. **El ladrillo se pinta en la pantalla grande.**
 3. **Confianza (45 s):** la donación elegida completa el faltante y se alcanza la meta. El firmante 1 aprueba → no pasa nada. El firmante 2 aprueba → el restaurador recibe el hito. Se muestra la tx en el explorador.
 4. **Memoria (30 s):** se abre el ladrillo donado: el recuerdo, con su hash on-chain. "Nadie puede alterarlo."
-5. **El diferencial (45 s):** venta de una lámina con reparto automático; los guardianes votan la próxima pared. "Ellos financian un mural. Nosotros, un barrio."
+5. **El diferencial (45 s):** venta de una lámina con reparto automático; los guardianes votan la próxima pared. "Otros financian una restauración. Nosotros, la memoria de un lugar."
+
+> Video del pitch: [https://www.youtube.com/watch?v=8Pa3IYjvJoM](https://www.youtube.com/watch?v=8Pa3IYjvJoM).
 
 > Tener preparado: cuentas de testnet fondeadas, campaña desplegada y **sembrada cerca de la meta** (con el faltante alineado al monto de la donación en vivo), y un video de respaldo por si falla la conexión. Ver [runbook de la demo](docs/demo/runbook-demo.md).
 
@@ -650,4 +658,6 @@ Una tarea está terminada cuando: funciona en testnet, tiene tests (si es contra
 
 **Pared Viva (Eje II, Memoria; toca también Territorio)**
 
-Una colecta en USDC para restaurar un mural de un barrio de Mendoza, donde cada aporte adopta un ladrillo del mural digital y le suma un recuerdo o una foto del donante. Un contrato en Soroban libera los fondos por hitos cuando aprueban 2 de 3 firmantes, y si no se llega a la meta, cada donante recupera su aporte. Después de restaurado, la venta de láminas financia el mantenimiento y los donantes votan qué pared se restaura después.
+Una colecta en USDC para restaurar cualquier patrimonio histórico (un mural, una fachada, un monumento; el primer caso es un mural de Mendoza), donde cada aporte adopta un ladrillo de la obra digital y le suma un recuerdo o una foto del donante. Un contrato en Soroban libera los fondos por hitos cuando aprueban 2 de 3 firmantes, y si no se llega a la meta, cada donante recupera exactamente lo que puso. Después de restaurada, la venta de láminas financia el mantenimiento y los donantes votan qué obra se restaura después. Pared Viva se sostiene con una comisión del 3 % que se suma a cada aporte, visible antes de donar y registrada en el contrato.
+
+Video: [https://www.youtube.com/watch?v=8Pa3IYjvJoM](https://www.youtube.com/watch?v=8Pa3IYjvJoM) · Demo: [https://pared-viva-production.up.railway.app/](https://pared-viva-production.up.railway.app/)

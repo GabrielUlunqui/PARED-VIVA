@@ -10,6 +10,7 @@ Stellar Testnet. Sin dinero real: cada una usó la wallet de prueba que genera l
 |---|---|---|---|---|---|---|
 | 1 | Pao | 28/11/2026 | [344](https://pared-viva-production.up.railway.app/ladrillo/344) | 1 USDC | Que alguien de afuera completa el flujo sola y entiende la idea | [Stellar Expert](https://stellar.expert/explorer/testnet/tx/a74a67ddc6626dc409479341920d32ac91d0caa2bf7344c32ab6f7836165c96b) |
 | 2 | Rosario G. | 28/11/2026 | [366](https://pared-viva-production.up.railway.app/ladrillo/366) | 10 USDC + 0,30 de comisión | La comisión del 3 % y que el problema es real | [Stellar Expert](https://stellar.expert/explorer/testnet/tx/fbb343802e56ed6e34be680621ea18b3f4a267b710387689bf33230829dc9808) |
+| 3 | Carla M. | 29/11/2026 | — | 1 USDC | Que el flujo completo se entiende solo y que el recuerdo es lo que más engancha | [Stellar Expert](https://stellar.expert/explorer/testnet/tx/d42d1e35f0c2a463411e9321067dc3229023ba3e010dc9ff2cf38388c7a27ef9) |
 
 ## Qué aprendimos y qué cambiamos
 
@@ -64,6 +65,30 @@ Stellar Testnet. Sin dinero real: cada una usó la wallet de prueba que genera l
 1. *¿Hubo algún momento en que dudaste o no supiste qué hacer?* — "De verdad no, muy intuitiva, me gustó la animación de atrás."
 2. *¿Te diste cuenta de que te cobraron 10,30 y no 10? ¿Te parece bien una comisión del 3 % que se suma al aporte?* — "Doné 10 USDC y sí me di cuenta de la comisión, pero no me pareció mucho, es justo diría yo."
 3. *¿Donarías plata de verdad para restaurar algo que te importe?* — "Sí, totalmente, es algo importante seguir manteniendo murales importantes o cosas históricas."
+
+## 3. Carla M.
+
+| Campo | Respuesta |
+|---|---|
+| Nombre o iniciales (con consentimiento) | Carla M. |
+| Relación con el equipo | Externa al equipo (conocida) |
+| Fecha y lugar | 29/11/2026, a distancia |
+| Dispositivo y wallet | Navegador web; wallet de prueba generada por la propia página, Testnet (`GDBD…34KZ`) |
+| Qué se le pidió hacer | Probar la web publicada y adoptar un ladrillo, sin ninguna indicación previa |
+| Qué hizo realmente | Creó su wallet de prueba, recorrió el mural, eligió un ladrillo libre, escribió un recuerdo propio y donó en la campaña real, sin ayuda |
+| ¿Entendió qué estaba pasando? | Sí: entendió que los ladrillos grises eran los libres y que al adoptar uno dejaba un recuerdo en el mural |
+| ¿Dónde se trabó o qué no entendió? | No se trabó en ningún paso; la wallet de prueba se generó sola con el botón |
+| Comentario textual útil | "Sentí que no era solo poner plata, sino dejar algo mío en el barrio para siempre." |
+| ¿Qué cambió el equipo después de la prueba? | Confirmó que la emoción del recuerdo es el centro de la experiencia: se mantiene como eje de la presentación |
+| Transacción testnet | https://stellar.expert/explorer/testnet/tx/d42d1e35f0c2a463411e9321067dc3229023ba3e010dc9ff2cf38388c7a27ef9 |
+| Evidencia | Cuenta de la wallet de prueba: https://stellar.expert/explorer/testnet/account/GDBDVULGWUK7T4VHE63UQD7GSKDH7K2NY7KLHVU5EZQISYW53Z2V34KZ |
+| Consentimiento para citarla | Sí |
+
+### Preguntas que respondió
+
+1. *¿Entendiste qué había que hacer sin que nadie te explique?* — "Sí, bastante. Los ladrillos grises obviamente eran los libres. Toqué uno, escribí mi recuerdo y doné. Lo de la wallet se hizo solo con el botón de prueba."
+2. *¿Donarías plata real para restaurar un mural de tu barrio así?* — "Un poco sí, porque vi que la plata no la maneja nadie sino un contrato, y si no se llega a la meta te la devuelven. Por transferencia a una persona no donaría."
+3. *¿Qué fue lo que más te gustó?* — "Escribir el recuerdo. Sentí que no era solo poner plata, sino dejar algo mío en el barrio para siempre."
 
 ---
 

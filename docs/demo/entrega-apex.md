@@ -64,7 +64,7 @@ Completar una tabla por persona externa. No inventar datos ni usar a un integran
 | ¿Qué cambió el equipo después de la prueba? | Nada todavía: la prueba se hizo sobre la versión final ya publicada. Queda como mejora identificada hacer más visible la entrada de "Crear wallet de prueba", que fue el único punto donde necesitó orientación |
 | Transacción testnet, si firmó | https://stellar.expert/explorer/testnet/tx/a74a67ddc6626dc409479341920d32ac91d0caa2bf7344c32ab6f7836165c96b |
 | Captura/video, sin datos sensibles | https://pared-viva-production.up.railway.app/ladrillo/344 (el ladrillo con su recuerdo, en vivo) |
-| Consentimiento para citarla | `[confirmar con ella antes de enviar]` |
+| Consentimiento para citarla | Sí |
 
 ### Texto breve si solo hay una validación
 
@@ -73,7 +73,7 @@ Completar una tabla por persona externa. No inventar datos ni usar a un integran
 ## Tres preguntas básicas sobre el funcionamiento
 
 **¿Cómo funciona?**
-Elegís un ladrillo libre del mural, escribís un recuerdo y donás el monto que quieras (mínimo 1 USDC). Tu aporte no se lo queda nadie: queda guardado en un contrato público. Cuando la campaña llega a la meta, la plata se libera al restaurador por partes (40/30/30) y cada parte necesita la aprobación de 2 de 3 firmantes. Si no se llega a la meta antes de la fecha límite, podés pedir la devolución de tu aporte.
+Elegís un ladrillo libre del mural, escribís un recuerdo y donás el monto que quieras (mínimo 1 USDC). El aporte va íntegro a la obra; el modelo suma una comisión del 3 % para sostener la plataforma, y antes de firmar ves el detalle: a obra, comisión y total. La plata no se la queda nadie: queda guardada en un contrato público. Cuando la campaña llega a la meta, se libera al restaurador por partes (40/30/30) y cada parte necesita la aprobación de 2 de 3 firmantes. Si no se llega a la meta antes de la fecha límite, podés pedir la devolución de todo, incluida la comisión.
 
 **¿Tengo que instalar algo o saber de cripto?**
 No. Apretás "Crear wallet de prueba" y la página genera una billetera en tu navegador en segundos, le carga USDC de mentira y ya podés donar: no se instala nada y no hace falta saber de criptomonedas. (Con una billetera real se usa Freighter, pero para probar no hace falta.)

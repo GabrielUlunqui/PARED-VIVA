@@ -88,7 +88,7 @@ Otras páginas: `/archivo` (todos los recuerdos), `/mi-aporte` (tu aporte y reem
 - **Rosario G.** adoptó el ladrillo 366 y donó 10 USDC con la comisión del 3 % activa: "muy intuitiva"; sobre la comisión, "no me pareció mucho, es justo diría yo"; y donaría plata real porque "es algo importante seguir manteniendo murales importantes o cosas históricas". [Transacción](https://stellar.expert/explorer/testnet/tx/fbb343802e56ed6e34be680621ea18b3f4a267b710387689bf33230829dc9808).
 - **Qué cambiamos:** la web decía "Donar 10,00" mientras el contrato cobraba 10,30; ahora el modal muestra a la obra / comisión / total antes de firmar.
 
-Detalle en [entrega Apex](docs/demo/entrega-apex.md#plantilla-para-documentar-validación-externa).
+Registro completo de las dos pruebas en [VALIDACION.md](VALIDACION.md).
 
 ## Documentación
 

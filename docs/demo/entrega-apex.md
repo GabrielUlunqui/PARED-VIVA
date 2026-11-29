@@ -49,6 +49,8 @@ Documento de trabajo para cargar el proyecto en Apex. Los corchetes `[COMPLETAR]
 
 ## Plantilla para documentar validación externa
 
+> El registro consolidado de las pruebas está en [`VALIDACION.md`](../../VALIDACION.md), en la raíz del repo.
+
 Completar una tabla por persona externa. No inventar datos ni usar a un integrante del equipo.
 
 | Campo | Respuesta |
